@@ -1,0 +1,83 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="auth-page">
+  <!-- Left Visual Panel -->
+  <div class="auth-visual">
+    <div class="auth-visual-content">
+      <i class="fa-regular fa-compass" style="font-size:4rem;color:var(--primary);margin-bottom:1.5rem;display:block;animation:spin-slow 8s linear infinite;"></i>
+      <h2>Welcome Back</h2>
+      <p>Login to continue your journey and discover amazing stays around the world</p>
+    </div>
+  </div>
+
+  <!-- Right Form Panel -->
+  <div class="auth-form-side">
+    <div class="auth-form-card">
+      <h2>Log In</h2>
+      <p class="subtitle">Welcome back! Enter your credentials to continue.</p>
+
+      <form action="/login" method="POST" class="needs-validation" novalidate>
+        <!-- Username -->
+        <div class="mb-3">
+          <label for="username" class="form-label">Username</label>
+          <div class="position-relative">
+            <input
+              name="username"
+              id="username"
+              type="text"
+              class="form-control"
+              placeholder="Enter your username"
+              required
+              style="padding-left: 2.5rem;"
+            />
+            <i class="fa-regular fa-user" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--gray-400);"></i>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-4">
+          <label for="password" class="form-label">Password</label>
+          <div class="password-toggle">
+            <input
+              name="password"
+              id="password"
+              type="password"
+              class="form-control"
+              placeholder="Enter your password"
+              required
+              style="padding-left: 2.5rem;"
+            />
+            <i class="fa-solid fa-lock" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--gray-400);"></i>
+            <button type="button" class="toggle-btn" onclick="togglePassword('password', this)">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn-wl btn-wl-primary" style="width:100%;padding:0.85rem;">
+          <i class="fa-solid fa-right-to-bracket"></i> Log In
+        </button>
+
+        <p class="text-center mt-4" style="color:var(--gray-500);">
+          Don't have an account? <a href="/signup" style="color:var(--primary);font-weight:600;">Sign up</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePassword(inputId, btn) {
+  const input = document.getElementById(inputId);
+  const icon = btn.querySelector('i');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.classList.remove('fa-eye');
+    icon.classList.add('fa-eye-slash');
+  } else {
+    input.type = 'password';
+    icon.classList.remove('fa-eye-slash');
+    icon.classList.add('fa-eye');
+  }
+}
+</script>

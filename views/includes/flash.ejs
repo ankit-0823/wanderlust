@@ -1,0 +1,17 @@
+<div class="toast-container">
+  <% if(success && success.length) { %>
+  <div class="toast-wl toast-success" role="alert">
+    <i class="fa-solid fa-circle-check"></i>
+    <span><%= success %></span>
+    <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="alert" aria-label="Close" onclick="this.parentElement.remove()"></button>
+  </div>
+  <% } %>
+
+  <% if(error && error.length) { %>
+  <div class="toast-wl toast-error" role="alert">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    <span><%= error %></span>
+    <button type="button" class="btn-close btn-close-white btn-sm" data-bs-dismiss="alert" aria-label="Close" onclick="this.parentElement.remove()"></button>
+  </div>
+  <% } %>
+</div>

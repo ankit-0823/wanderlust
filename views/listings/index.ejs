@@ -1,0 +1,94 @@
+<% layout("layouts/boilerplate") %>
+
+<!-- Hero Section -->
+<div class="hero-section">
+  <h1 class="hero-title">Find your next <span>adventure</span></h1>
+  <p class="hero-subtitle">Discover unique stays and experiences around the world</p>
+  
+  <form action="/listings" method="GET" class="hero-search">
+    <i class="fa-solid fa-magnifying-glass" style="color: rgba(255,255,255,0.4); margin-left: 1rem;"></i>
+    <input type="text" name="q" placeholder="Where do you want to go?" value="<%= typeof q !== 'undefined' ? q : '' %>">
+    <button type="submit" class="hero-search-btn">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      Search
+    </button>
+  </form>
+</div>
+
+<!-- Category Filters -->
+<div class="category-filters">
+  <div class="category-pill active" onclick="filterCategory('')">
+    <i class="fa-solid fa-fire"></i>
+    Trending
+  </div>
+  <div class="category-pill" onclick="filterCategory('beach')">
+    <i class="fa-solid fa-umbrella-beach"></i>
+    Beaches
+  </div>
+  <div class="category-pill" onclick="filterCategory('mountain')">
+    <i class="fa-solid fa-mountain-sun"></i>
+    Mountains
+  </div>
+  <div class="category-pill" onclick="filterCategory('city')">
+    <i class="fa-solid fa-city"></i>
+    Cities
+  </div>
+  <div class="category-pill" onclick="filterCategory('castle')">
+    <i class="fa-solid fa-chess-rook"></i>
+    Castles
+  </div>
+  <div class="category-pill" onclick="filterCategory('camping')">
+    <i class="fa-solid fa-campground"></i>
+    Camping
+  </div>
+  <div class="category-pill" onclick="filterCategory('farm')">
+    <i class="fa-solid fa-tractor"></i>
+    Farms
+  </div>
+  <div class="category-pill" onclick="filterCategory('arctic')">
+    <i class="fa-regular fa-snowflake"></i>
+    Arctic
+  </div>
+  <div class="category-pill" onclick="filterCategory('pool')">
+    <i class="fa-solid fa-water-ladder"></i>
+    Pools
+  </div>
+</div>
+
+<!-- Listings Grid -->
+<% if(allListings.length > 0) { %>
+<div class="listings-grid">
+  <% for(let listing of allListings) { %>
+    <a href="/listings/<%= listing._id %>" class="listing-link">
+      <div class="listing-card fade-in">
+        <div class="card-img-wrapper">
+          <img
+            src="<%= listing.image.url %>"
+            class="card-img-top"
+            alt="<%= listing.title %>"
+            loading="lazy"
+          />
+          <div class="card-img-overlay"></div>
+          <div class="card-price-badge">
+            &#8377; <%= listing.price.toLocaleString("en-IN") %> <span>/night</span>
+          </div>
+          <button type="button" class="card-save-btn" onclick="event.preventDefault(); this.querySelector('i').classList.toggle('fa-solid'); this.querySelector('i').classList.toggle('fa-regular');">
+            <i class="fa-regular fa-heart"></i>
+          </button>
+        </div>
+        <div class="card-body">
+          <h5 class="card-title"><%= listing.title %></h5>
+          <p class="card-location"><i class="fa-solid fa-location-dot" style="color:var(--primary);font-size:0.8rem;"></i> <%= listing.location %>, <%= listing.country %></p>
+        </div>
+      </div>
+    </a>
+  <% } %>
+</div>
+<% } else { %>
+<div class="empty-state">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <h3>No listings found</h3>
+  <p>Try adjusting your search or explore all listings</p>
+  <a href="/listings" class="btn-wl btn-wl-primary mt-3">View All Listings</a>
+</div>
+<% } %>

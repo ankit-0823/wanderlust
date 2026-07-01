@@ -1,0 +1,355 @@
+<% layout("layouts/boilerplate") %>
+<div id="listing-data" 
+  data-map-token="<%= process.env.MAP_TOKEN %>"
+  data-coordinates="<%= JSON.stringify(listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates : []) %>"
+  data-title="<%= listing.title %>"
+  data-location="<%= listing.location %>, <%= listing.country %>"
+  data-price="<%= listing.price %>"
+  data-is-logged-in="<%= currUser ? 'true' : 'false' %>"
+  style="display: none;">
+</div>
+
+<div class="row mt-4">
+  <div class="col-12">
+    <!-- Hero Image -->
+    <img
+      src="<%= listing.image.url %>"
+      class="show-hero-img"
+      alt="<%= listing.title %>"
+    />
+
+    <!-- Title & Meta -->
+    <h1 class="show-title"><%= listing.title %></h1>
+    <div class="show-meta">
+      <span><i class="fa-solid fa-location-dot"></i> <%= listing.location %>, <%= listing.country %></span>
+      <span><i class="fa-solid fa-star" style="color: var(--accent-gold);"></i> 
+        <%= listing.reviews.length > 0 ? (listing.reviews.reduce((a,r) => a + r.rating, 0) / listing.reviews.length).toFixed(1) : 'New' %>
+        <% if(listing.reviews.length > 0) { %>
+          (<%= listing.reviews.length %> review<%= listing.reviews.length > 1 ? 's' : '' %>)
+        <% } %>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Details Grid -->
+<div class="show-details-grid">
+  <!-- Left: Details -->
+  <div>
+    <!-- Owner -->
+    <div class="show-owner">
+      <div class="owner-avatar">
+        <%= listing.owner.username.charAt(0).toUpperCase() %>
+      </div>
+      <div>
+        <strong>Hosted by <%= listing.owner.username %></strong>
+        <p class="text-muted mb-0" style="font-size:0.85rem;">Verified Host</p>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="mt-3">
+      <h5 style="font-family:var(--font-primary);font-weight:700;">About this place</h5>
+      <p class="show-description"><%= listing.description %></p>
+    </div>
+
+    <!-- Action Buttons (Owner only) -->
+    <% if(currUser && listing.owner._id.equals(currUser._id)) { %>
+    <div class="buttons mt-3">
+      <a href="/listings/<%= listing._id %>/edit" class="btn-wl btn-wl-primary">
+        <i class="fa-solid fa-pen-to-square"></i> Edit
+      </a>
+      <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" style="display:inline;">
+        <button class="btn-wl btn-wl-danger">
+          <i class="fa-solid fa-trash-can"></i> Delete
+        </button>
+      </form>
+    </div>
+    <% } %>
+
+    <!-- Map -->
+    <div class="mt-4 mb-4">
+      <h5 class="map-section-title"><i class="fa-solid fa-map-location-dot" style="color:var(--primary);"></i> Where you'll be</h5>
+      <p class="text-muted"><%= listing.location %>, <%= listing.country %></p>
+      <div id="map"></div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="reviews-section">
+      <% if(currUser) { %>
+        <h4><i class="fa-solid fa-comment-dots" style="color:var(--primary);"></i> Leave a Review</h4>
+        <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation review-form mb-4">
+          <div class="mb-3">
+            <label for="rating" class="form-label">Rating</label>
+            <fieldset class="starability-slot">
+              <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating." />
+              <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+              <label for="first-rate1" title="Terrible">1 star</label>
+              <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+              <label for="first-rate2" title="Not good">2 stars</label>
+              <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+              <label for="first-rate3" title="Average">3 stars</label>
+              <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+              <label for="first-rate4" title="Very good">4 stars</label>
+              <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+              <label for="first-rate5" title="Amazing">5 stars</label>
+            </fieldset>
+          </div>
+          <div class="mb-3">
+            <label for="comment" class="form-label">Your Review</label>
+            <textarea 
+              name="review[comment]"
+              id="comment" 
+              cols="30" 
+              rows="4"
+              class="form-control"
+              placeholder="Share your experience..."
+              required
+            ></textarea>
+            <div class="invalid-feedback">Please add some comments for the review</div>
+          </div>
+          <button type="submit" class="btn-wl btn-wl-primary">
+            <i class="fa-solid fa-paper-plane"></i> Submit Review
+          </button>
+        </form>
+      <% } %>
+
+      <% if(listing.reviews.length > 0) { %>
+        <h4 class="mb-3">
+          <i class="fa-solid fa-star" style="color:var(--accent-gold);"></i> 
+          <%= (listing.reviews.reduce((a,r) => a + r.rating, 0) / listing.reviews.length).toFixed(1) %> · 
+          <%= listing.reviews.length %> review<%= listing.reviews.length > 1 ? 's' : '' %>
+        </h4>
+        <div class="row">
+          <% for(let review of listing.reviews) { %>
+            <div class="col-md-6 mb-3">
+              <div class="review-card">
+                <div class="review-header">
+                  <div class="review-avatar">
+                    <%= review.author.username.charAt(0).toUpperCase() %>
+                  </div>
+                  <div>
+                    <div class="review-author">@<%= review.author.username %></div>
+                    <p class="starability-result" data-rating="<%= review.rating %>"></p>
+                  </div>
+                </div>
+                <p class="review-comment"><%= review.comment %></p>
+                
+                <% if(currUser && review.author._id.equals(currUser._id)) { %>
+                <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" class="mt-2">
+                  <button class="btn-wl btn-wl-outline" style="font-size:0.8rem;padding:0.35rem 0.75rem;">
+                    <i class="fa-solid fa-trash-can"></i> Delete
+                  </button>
+                </form>
+                <% } %>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Right: Booking Card -->
+  <div>
+    <div class="booking-card">
+      <div class="booking-price">
+        &#8377; <%= listing.price.toLocaleString("en-IN") %> <span>/night</span>
+      </div>
+
+      <div class="booking-inputs">
+        <div class="booking-input-row">
+          <div class="booking-input-group">
+            <label>CHECK-IN</label>
+            <input type="date" id="checkin" min="<%= new Date().toISOString().split('T')[0] %>" required>
+          </div>
+          <div class="booking-input-group">
+            <label>CHECK-OUT</label>
+            <input type="date" id="checkout" required>
+          </div>
+        </div>
+        <div class="booking-input-row" style="grid-template-columns:1fr;">
+          <div class="booking-input-group">
+            <label>GUESTS</label>
+            <select id="guests">
+              <option value="1">1 guest</option>
+              <option value="2">2 guests</option>
+              <option value="3">3 guests</option>
+              <option value="4">4 guests</option>
+              <option value="5">5+ guests</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-book" id="bookNowBtn" 
+        data-listing-id="<%= listing._id %>"
+        data-listing-title="<%= listing.title %>"
+        data-listing-price="<%= listing.price %>"
+        onclick="initiateBooking(this)">
+        <% if(currUser) { %>
+          <i class="fa-solid fa-bolt"></i> Book Now
+        <% } else { %>
+          <i class="fa-solid fa-right-to-bracket"></i> Login to Book
+        <% } %>
+      </button>
+
+      <div class="booking-total" id="bookingTotal" style="display:none;">
+        <span>Total</span>
+        <span id="totalPrice">&#8377; 0</span>
+      </div>
+
+      <p class="text-center text-muted mt-2" style="font-size:0.8rem;">
+        <i class="fa-solid fa-shield-halved"></i> Secure payment via Razorpay
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Get data passed from server
+  const listingDataEl = document.getElementById('listing-data');
+  const pricePerNight = Number(listingDataEl.dataset.price);
+  const isLoggedIn = listingDataEl.dataset.isLoggedIn === 'true';
+
+  // Calculate total price based on dates
+  const checkinInput = document.getElementById('checkin');
+  const checkoutInput = document.getElementById('checkout');
+
+  function updateTotal() {
+    const checkin = new Date(checkinInput.value);
+    const checkout = new Date(checkoutInput.value);
+    if (checkin && checkout && checkout > checkin) {
+      const nights = Math.ceil((checkout - checkin) / (1000 * 60 * 60 * 24));
+      const total = nights * pricePerNight;
+      document.getElementById('totalPrice').innerHTML = '&#8377; ' + total.toLocaleString('en-IN');
+      document.getElementById('bookingTotal').style.display = 'flex';
+    }
+  }
+
+  checkinInput.addEventListener('change', function() {
+    const nextDay = new Date(this.value);
+    nextDay.setDate(nextDay.getDate() + 1);
+    checkoutInput.min = nextDay.toISOString().split('T')[0];
+    updateTotal();
+  });
+  checkoutInput.addEventListener('change', updateTotal);
+
+  function initiateBooking(btn) {
+    if (!isLoggedIn) {
+      window.location.href = '/login';
+      return;
+    }
+
+    const checkin = checkinInput.value;
+    const checkout = checkoutInput.value;
+    const guests = document.getElementById('guests').value;
+
+    if (!checkin || !checkout) {
+      alert('Please select check-in and check-out dates');
+      return;
+    }
+
+    const checkinDate = new Date(checkin);
+    const checkoutDate = new Date(checkout);
+    if (checkoutDate <= checkinDate) {
+      alert('Check-out date must be after check-in date');
+      return;
+    }
+
+    const nights = Math.ceil((checkoutDate - checkinDate) / (1000 * 60 * 60 * 24));
+    const totalAmount = nights * pricePerNight;
+    const listingId = btn.dataset.listingId;
+    const listingTitle = btn.dataset.listingTitle;
+
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+    btn.disabled = true;
+
+    // Create Razorpay Order
+    fetch('/payment/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        amount: totalAmount,
+        listingId: listingId,
+        checkin: checkin,
+        checkout: checkout,
+        guests: guests
+      })
+    })
+    .then(async res => {
+      const contentType = res.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        if (res.redirected || res.url.includes('/login')) {
+          window.location.href = '/login';
+          throw new Error("Session expired. Please log in again.");
+        }
+        throw new Error("Server returned an invalid response. Please try again.");
+      }
+      return res.json();
+    })
+    .then(data => {
+      if (data.error) {
+        alert(data.error);
+        btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Book Now';
+        btn.disabled = false;
+        return;
+      }
+
+      const options = {
+        key: data.key,
+        amount: data.order.amount,
+        currency: "INR",
+        name: "Wanderlust",
+        description: listingTitle + ' (' + nights + ' night' + (nights > 1 ? 's' : '') + ')',
+        order_id: data.order.id,
+        handler: function(response) {
+          // Verify payment
+          fetch('/payment/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              listingId: listingId,
+              checkin: checkin,
+              checkout: checkout,
+              guests: guests,
+              totalAmount: totalAmount
+            })
+          })
+          .then(res => res.json())
+          .then(result => {
+            if (result.success) {
+              window.location.href = '/payment/success/' + result.bookingId;
+            } else {
+              alert('Payment verification failed. Please contact support.');
+            }
+          });
+        },
+        prefill: {},
+        theme: { color: "#FF385C" }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.on('payment.failed', function() {
+        alert('Payment failed. Please try again.');
+        btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Book Now';
+        btn.disabled = false;
+      });
+      rzp.open();
+      
+      btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Book Now';
+      btn.disabled = false;
+    })
+    .catch(err => {
+      console.error(err);
+      alert('Something went wrong. Please try again.');
+      btn.innerHTML = '<i class="fa-solid fa-bolt"></i> Book Now';
+      btn.disabled = false;
+    });
+  }
+</script>
+
+<script src="/js/map.js"></script>
