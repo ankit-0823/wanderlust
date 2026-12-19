@@ -1,0 +1,114 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="row justify-content-center mt-4 mb-5">
+  <div class="col-lg-9">
+    <!-- Header Card -->
+    <div class="bg-white rounded-4 shadow-sm border p-4 p-md-5 mb-4">
+      <div class="d-flex align-items-center gap-3 mb-2">
+        <div style="width:48px;height:48px;border-radius:12px;background:rgba(255,56,92,0.12);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;">
+          <i class="fa-solid <%= page.icon %>"></i>
+        </div>
+        <div>
+          <h1 class="h2 mb-0" style="font-family:var(--font-primary);font-weight:800;"><%= page.title %></h1>
+        </div>
+      </div>
+      <p class="text-muted mb-0 mt-2"><%= page.subtitle %></p>
+
+      <% if (page.demoNote) { %>
+        <div class="alert alert-light border mt-3 mb-0 py-2 px-3 small" style="border-radius:10px;">
+          <i class="fa-solid fa-circle-info me-2" style="color:var(--primary);"></i>
+          <%= page.demoNote %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Contact Email Block (Contact Us) -->
+    <% if (page.contactEmail) { %>
+      <div class="bg-white rounded-4 shadow-sm border p-4 mb-4">
+        <h5 class="mb-2" style="font-family:var(--font-primary);font-weight:700;">Email</h5>
+        <p class="text-muted small mb-3">Send a message directly via email:</p>
+        <a href="mailto:<%= page.contactEmail %>" class="btn-wl btn-wl-primary">
+          <i class="fa-solid fa-envelope"></i> <%= page.contactEmail %>
+        </a>
+      </div>
+    <% } %>
+
+    <!-- Cancellation Policies Grid -->
+    <% if (page.policies && page.policies.length > 0) { %>
+      <div class="row g-3 mb-4">
+        <% for (let policy of page.policies) { %>
+          <div class="col-md-4">
+            <div class="bg-white rounded-4 shadow-sm border p-4 h-100">
+              <span class="badge <%= policy.badgeClass %> rounded-pill px-3 py-2 mb-3"><%= policy.name %></span>
+              <h6 class="fw-bold mb-2"><%= policy.summary %></h6>
+              <p class="text-muted small mb-0"><%= policy.details %></p>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+
+    <!-- Travel Guides Grid -->
+    <% if (page.guides && page.guides.length > 0) { %>
+      <div class="row g-3 mb-4">
+        <% for (let guide of page.guides) { %>
+          <div class="col-md-6">
+            <div class="bg-white rounded-4 shadow-sm border p-4 h-100 d-flex flex-column">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="fa-solid <%= guide.icon %>" style="color:var(--primary);font-size:1.15rem;"></i>
+                <h5 class="mb-0" style="font-family:var(--font-primary);font-weight:700;"><%= guide.title %></h5>
+              </div>
+              <p class="text-muted small mb-3 flex-grow-1"><%= guide.desc %></p>
+              <div>
+                <a href="<%= guide.href %>" class="btn-wl btn-wl-outline" style="font-size:0.85rem;padding:0.45rem 0.9rem;">
+                  Explore <%= guide.category %> &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+
+    <!-- Standard Content / Link Sections -->
+    <% if (page.sections && page.sections.length > 0) { %>
+      <% for (let section of page.sections) { %>
+        <div class="bg-white rounded-4 shadow-sm border p-4 mb-3">
+          <h5 class="mb-3" style="font-family:var(--font-primary);font-weight:700;"><%= section.heading %></h5>
+          <% if (section.items && section.items.length > 0) { %>
+            <ul class="mb-0 ps-3" style="color:var(--gray-700);">
+              <% for (let item of section.items) { %>
+                <li class="mb-2"><%= item %></li>
+              <% } %>
+            </ul>
+          <% } %>
+          <% if (section.links && section.links.length > 0) { %>
+            <div class="list-group list-group-flush">
+              <% for (let link of section.links) { %>
+                <a
+                  href="<%= link.href %>"
+                  class="list-group-item list-group-item-action px-0 py-3 d-flex justify-content-between align-items-center"
+                  <%= link.external ? 'target="_blank" rel="noopener noreferrer"' : '' %>
+                >
+                  <div>
+                    <strong style="color:var(--gray-900);"><%= link.label %></strong>
+                    <% if (link.desc) { %>
+                      <div class="small text-muted"><%= link.desc %></div>
+                    <% } %>
+                  </div>
+                  <i class="fa-solid <%= link.external ? 'fa-arrow-up-right-from-square' : 'fa-chevron-right' %> text-muted small"></i>
+                </a>
+              <% } %>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    <% } %>
+
+    <div class="mt-4">
+      <a href="/listings" class="btn-wl btn-wl-outline">
+        <i class="fa-solid fa-arrow-left"></i> Back to Explore
+      </a>
+    </div>
+  </div>
+</div>

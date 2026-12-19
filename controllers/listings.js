@@ -50,6 +50,42 @@ module.exports.index = async (req, res) => {
     const checkout = (req.query.checkout || "").trim();
     const guestsRaw = (req.query.guests || "").trim();
     const guests = guestsRaw ? parseInt(guestsRaw, 10) : null;
+    const activeFilter = (req.query.filter || "all").trim();
+
+    let searchError = null;
+
+    // Local YYYY-MM-DD string for today so timezone offsets never falsely reject today
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+      2,
+      "0"
+    )}-${String(now.getDate()).padStart(2, "0")}`;
+
+    // Validate date inputs (check-in cannot be in the past; check-out must be after check-in)
+    if ((checkin && !checkout) || (!checkin && checkout)) {
+      searchError = "Please select both check-in and check-out dates.";
+    } else if (checkin && checkout) {
+      const checkinDate = new Date(checkin);
+      const checkoutDate = new Date(checkout);
+      if (Number.isNaN(checkinDate.getTime()) || Number.isNaN(checkoutDate.getTime())) {
+        searchError = "Please enter valid check-in and check-out dates.";
+      } else if (checkin < todayStr) {
+        searchError = "Check-in date cannot be in the past.";
+      } else if (checkout <= checkin) {
+        searchError = "Check-out date must be after check-in date.";
+      } else {
+        // Exclude listings with overlapping paid bookings
+        const overlappingBookings = await Booking.find({
+          status: { $in: ["confirmed", "completed"] },
+          checkIn: { $lt: checkoutDate },
+          checkOut: { $gt: checkinDate },
+        }).select("listing");
+        const unavailableIds = overlappingBookings.map((b) => b.listing);
+        if (unavailableIds.length > 0) {
+          andConditions.push({ _id: { $nin: unavailableIds } });
+        }
+      }
+    }
 
     // Destination search
     if (q.length > 0) {
@@ -75,29 +111,10 @@ module.exports.index = async (req, res) => {
       });
     }
 
-    // Date availability filter (exclude listings with overlapping paid bookings)
-    if (checkin && checkout) {
-      const checkinDate = new Date(checkin);
-      const checkoutDate = new Date(checkout);
-      if (
-        !Number.isNaN(checkinDate.getTime()) &&
-        !Number.isNaN(checkoutDate.getTime()) &&
-        checkoutDate > checkinDate
-      ) {
-        const overlappingBookings = await Booking.find({
-          status: { $in: ["confirmed", "completed"] },
-          checkIn: { $lt: checkoutDate },
-          checkOut: { $gt: checkinDate },
-        }).select("listing");
-        const unavailableIds = overlappingBookings.map((b) => b.listing);
-        if (unavailableIds.length > 0) {
-          andConditions.push({ _id: { $nin: unavailableIds } });
-        }
-      }
-    }
-
     const filter = andConditions.length > 0 ? { $and: andConditions } : {};
-    const allListings = await Listing.find(filter).populate("reviews");
+    const allListings = searchError
+      ? []
+      : await Listing.find(filter).populate("reviews");
     const wishlistIds =
       req.user && Array.isArray(req.user.wishlist)
         ? req.user.wishlist.map((id) => id.toString())
@@ -110,6 +127,8 @@ module.exports.index = async (req, res) => {
       checkout,
       guests: guests || "",
       wishlistIds,
+      searchError,
+      activeFilter,
     });
 };
 
@@ -158,7 +177,18 @@ module.exports.showListing = async (req, res) => {
       }
     }
 
-    res.render("listings/show.ejs", { listing, isWishlisted, canReview });
+    const prefillCheckin = (req.query.checkin || "").trim();
+    const prefillCheckout = (req.query.checkout || "").trim();
+    const prefillGuests = (req.query.guests || "").trim();
+
+    res.render("listings/show.ejs", {
+      listing,
+      isWishlisted,
+      canReview,
+      prefillCheckin,
+      prefillCheckout,
+      prefillGuests,
+    });
 };
 
 module.exports.createListing = async (req, res, next) => {

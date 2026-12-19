@@ -1,11 +1,27 @@
 <% layout("layouts/boilerplate") %>
 
+<%
+  const nowDate = new Date();
+  const todayLocalStr = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
+  const carryQueryParts = [];
+  if (typeof checkin !== 'undefined' && checkin) carryQueryParts.push(`checkin=${encodeURIComponent(checkin)}`);
+  if (typeof checkout !== 'undefined' && checkout) carryQueryParts.push(`checkout=${encodeURIComponent(checkout)}`);
+  if (typeof guests !== 'undefined' && guests) carryQueryParts.push(`guests=${encodeURIComponent(guests)}`);
+  const carryQuery = carryQueryParts.length > 0 ? `?${carryQueryParts.join('&')}` : '';
+  const hasActiveSearch = Boolean(
+    (typeof q !== 'undefined' && q) ||
+    (typeof checkin !== 'undefined' && checkin) ||
+    (typeof checkout !== 'undefined' && checkout) ||
+    (typeof guests !== 'undefined' && guests)
+  );
+%>
+
 <!-- Hero Section -->
 <div class="hero-section">
   <h1 class="hero-title">Find your next <span>adventure</span></h1>
   <p class="hero-subtitle">Discover unique stays and experiences around the world</p>
   
-  <form action="/listings" method="GET" class="hero-search-extended">
+  <form action="/listings" method="GET" class="hero-search-extended" id="heroSearchForm" novalidate>
     <div class="search-field-group">
       <label for="searchDestination">Destination</label>
       <input
@@ -22,7 +38,7 @@
         id="searchCheckin"
         type="date"
         name="checkin"
-        min="<%= new Date().toISOString().split('T')[0] %>"
+        min="<%= todayLocalStr %>"
         value="<%= typeof checkin !== 'undefined' ? checkin : '' %>"
       />
     </div>
@@ -32,7 +48,7 @@
         id="searchCheckout"
         type="date"
         name="checkout"
-        min="<%= new Date().toISOString().split('T')[0] %>"
+        min="<%= todayLocalStr %>"
         value="<%= typeof checkout !== 'undefined' ? checkout : '' %>"
       />
     </div>
@@ -51,15 +67,25 @@
     </button>
   </form>
 
-  <% if((typeof q !== 'undefined' && q) || (typeof checkin !== 'undefined' && checkin) || (typeof guests !== 'undefined' && guests)) { %>
+  <div
+    id="heroSearchError"
+    class="alert alert-danger py-2 px-3 small mt-3 mx-auto"
+    style="max-width: 880px; border-radius: 12px; display: <%= (typeof searchError !== 'undefined' && searchError) ? 'block' : 'none' %>;"
+    role="alert"
+  >
+    <i class="fa-solid fa-circle-exclamation me-1"></i>
+    <span id="heroSearchErrorText"><%= (typeof searchError !== 'undefined' && searchError) ? searchError : '' %></span>
+  </div>
+
+  <% if (hasActiveSearch) { %>
     <div class="mt-2">
-      <a href="/listings" class="text-white-50 small text-decoration-underline">Clear search filters</a>
+      <a href="/listings" class="text-white-50 small text-decoration-underline">Reset search filters</a>
     </div>
   <% } %>
 </div>
 
 <!-- Category Filters -->
-<div class="category-filters">
+<div class="category-filters" data-initial-filter="<%= typeof activeFilter !== 'undefined' ? activeFilter : 'all' %>">
   <div class="category-pill active" data-filter="all" onclick="filterCategory('all', this)">
     <i class="fa-solid fa-border-all"></i>
     All Listings
@@ -115,7 +141,7 @@
         : null;
     %>
     <a
-      href="/listings/<%= listing._id %>"
+      href="/listings/<%= listing._id %><%= carryQuery %>"
       class="listing-link"
       data-category="<%= listing.category || '' %>"
       data-trending="<%= listing.isTrending ? 'true' : 'false' %>"
@@ -170,7 +196,87 @@
 <div class="empty-state">
   <i class="fa-solid fa-magnifying-glass"></i>
   <h3>No listings found</h3>
-  <p>Try adjusting your search or explore all listings</p>
-  <a href="/listings" class="btn-wl btn-wl-primary mt-3">View All Listings</a>
+  <p>
+    <% if (typeof searchError !== 'undefined' && searchError) { %>
+      <%= searchError %>
+    <% } else { %>
+      No stays matched your search criteria. Try different dates, fewer guests, or another destination.
+    <% } %>
+  </p>
+  <a href="/listings" class="btn-wl btn-wl-primary mt-3">Reset Search</a>
 </div>
 <% } %>
+
+<script>
+  (function () {
+    const form = document.getElementById("heroSearchForm");
+    const ci = document.getElementById("searchCheckin");
+    const co = document.getElementById("searchCheckout");
+    const errBox = document.getElementById("heroSearchError");
+    const errText = document.getElementById("heroSearchErrorText");
+
+    function getTodayStr() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function showErr(msg) {
+      if (errBox && errText) {
+        errText.textContent = msg;
+        errBox.style.display = "block";
+      }
+    }
+
+    if (ci && co) {
+      ci.addEventListener("change", function () {
+        if (this.value) {
+          const nextDay = new Date(this.value + "T00:00:00");
+          nextDay.setDate(nextDay.getDate() + 1);
+          const minCo = nextDay.getFullYear() + "-" + String(nextDay.getMonth() + 1).padStart(2, "0") + "-" + String(nextDay.getDate()).padStart(2, "0");
+          co.min = minCo;
+        }
+      });
+    }
+
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        const ciVal = ci ? ci.value.trim() : "";
+        const coVal = co ? co.value.trim() : "";
+        const todayStr = getTodayStr();
+
+        if ((ciVal && !coVal) || (!ciVal && coVal)) {
+          e.preventDefault();
+          showErr("Please select both check-in and check-out dates.");
+          return;
+        }
+        if (ciVal && coVal) {
+          if (ciVal < todayStr) {
+            e.preventDefault();
+            showErr("Check-in date cannot be in the past.");
+            return;
+          }
+          if (coVal <= ciVal) {
+            e.preventDefault();
+            showErr("Check-out date must be after check-in date.");
+            return;
+          }
+        }
+      });
+    }
+
+    // Apply initial ?filter=trending or ?filter=<Category> from URL after script.js loads
+    window.addEventListener("DOMContentLoaded", function () {
+      const filterBar = document.querySelector(".category-filters");
+      if (filterBar) {
+        const initial = (filterBar.dataset.initialFilter || "all").trim();
+        if (initial && initial.toLowerCase() !== "all") {
+          const pills = Array.from(document.querySelectorAll(".category-pill"));
+          const match = pills.find((p) => (p.dataset.filter || "").toLowerCase() === initial.toLowerCase());
+          if (match && typeof window.filterCategory === "function") {
+            window.filterCategory(match.dataset.filter, match);
+          }
+        }
+      }
+    });
+  })();
+</script>

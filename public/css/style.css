@@ -316,6 +316,8 @@ a { text-decoration: none; color: inherit; transition: color var(--transition-fa
   background: radial-gradient(circle, rgba(255, 56, 92, 0.15) 0%, transparent 50%),
               radial-gradient(circle at 80% 20%, rgba(124, 58, 237, 0.1) 0%, transparent 40%);
   animation: float-bg 15s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
 }
 
 @keyframes float-bg {
@@ -1722,6 +1724,8 @@ a { text-decoration: none; color: inherit; transition: color var(--transition-fa
   max-width: 880px;
   margin: 1.5rem auto 0;
   box-shadow: var(--shadow-xl);
+  position: relative;
+  z-index: 2;
 }
 
 .search-field-group {
@@ -1806,15 +1810,23 @@ a { text-decoration: none; color: inherit; transition: color var(--transition-fa
   .hero-search-extended {
     grid-template-columns: 1fr;
     border-radius: var(--radius-lg);
-    padding: 0.85rem;
+    padding: 0.9rem;
+    gap: 0.35rem;
+    width: 100%;
   }
   .search-field-group {
     border-right: none;
     border-bottom: 1px solid var(--gray-200);
-    padding: 0.45rem 0.25rem;
+    padding: 0.5rem 0.25rem;
+    min-width: 0;
   }
   .search-field-group:last-of-type {
     border-bottom: none;
+  }
+  .hero-search-extended .hero-search-btn {
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.35rem;
   }
 }
 
