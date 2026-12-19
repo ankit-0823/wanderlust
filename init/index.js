@@ -1,4 +1,5 @@
 require("dotenv").config();
+const crypto = require("crypto");
 const mongoose = require("mongoose");
 const initData = require("./data.js");
 const Listing = require("../models/listing.js");
@@ -31,8 +32,13 @@ async function main() {
           email: "host@wanderlust.demo",
           role: "host",
         });
-        hostUser = await User.register(demoUser, "DemoHost@12345");
+        const envPassword = process.env.SEED_HOST_PASSWORD;
+        const hostPassword = envPassword || crypto.randomBytes(16).toString("hex");
+        hostUser = await User.register(demoUser, hostPassword);
         console.log("Created default host user: wanderlust_host");
+        if (!envPassword) {
+          console.log(`Generated one-time password for wanderlust_host: ${hostPassword}`);
+        }
       }
     }
     ownerId = hostUser._id;

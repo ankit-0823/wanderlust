@@ -77,6 +77,7 @@ Variables read by the application (see `.env.example`):
 | `RAZORPAY_KEY_ID` | Razorpay **Test Mode** key ID (`rzp_test_*`) |
 | `RAZORPAY_KEY_SECRET` | Razorpay **Test Mode** key secret |
 | `SEED_OWNER_ID` | *(Optional)* Existing host user ObjectId used by `init/index.js` |
+| `SEED_HOST_PASSWORD` | *(Optional)* Password for auto-created seed host in `init/index.js` (otherwise generated randomly at runtime) |
 
 ### 3. Start the server
 ```bash
