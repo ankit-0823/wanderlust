@@ -1,5 +1,5 @@
-if (process.env.NODE_ENV != "production") {
-    require("dotenv").config();
+if (process.env.NODE_ENV !== "production") {
+  require("dotenv").config();
 }
 
 const express = require("express");
@@ -10,6 +10,8 @@ const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const ExpressError = require("./utils/ExpressError.js");
 const session = require("express-session");
+const MongoStoreModule = require("connect-mongo");
+const MongoStore = MongoStoreModule.create ? MongoStoreModule : MongoStoreModule.default;
 const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
@@ -20,7 +22,24 @@ const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const paymentRouter = require("./routes/payment.js");
 
-const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+const isProduction = process.env.NODE_ENV === "production";
+const MONGO_URL =
+  process.env.MONGO_URL ||
+  (isProduction ? null : "mongodb://127.0.0.1:27017/wanderlust");
+const SESSION_SECRET =
+  process.env.SESSION_SECRET ||
+  (isProduction ? null : "dev-only-session-secret");
+
+if (!MONGO_URL) {
+  throw new Error("MONGO_URL environment variable is required in production.");
+}
+if (!SESSION_SECRET) {
+  throw new Error("SESSION_SECRET environment variable is required in production.");
+}
+
+if (isProduction) {
+  app.set("trust proxy", 1);
+}
 
 main()
   .then(() => {
@@ -42,14 +61,28 @@ app.use(methodOverride("_method"));
 app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
 
+const store = MongoStore.create({
+  mongoUrl: MONGO_URL,
+  crypto: {
+    secret: SESSION_SECRET,
+  },
+  touchAfter: 24 * 3600,
+});
+
+store.on("error", (err) => {
+  console.log("ERROR in MONGO SESSION STORE", err);
+});
+
 const sessionOptions = {
-  secret: process.env.SESSION_SECRET || "mysupersecretcode",
+  store,
+  secret: SESSION_SECRET,
   resave: false,
-  saveUninitialized: true,
+  saveUninitialized: false,
   cookie: {
-    expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
     maxAge: 7 * 24 * 60 * 60 * 1000,
     httpOnly: true,
+    secure: isProduction,
+    sameSite: "lax",
   },
 };
 
@@ -93,6 +126,8 @@ app.use((err, req, res, next) => {
   res.status(statusCode).render("error.ejs", { message });
 });
 
-app.listen(8080, () => {
-  console.log("server is listening to port 8080");
+const PORT = process.env.PORT || 8080;
+
+app.listen(PORT, () => {
+  console.log(`server is listening to port ${PORT}`);
 });
