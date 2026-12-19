@@ -1,0 +1,67 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="row justify-content-center mt-4 mb-5">
+  <div class="col-lg-8">
+    <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-4 border-bottom">
+        <div class="d-flex align-items-center gap-3">
+          <div style="width:64px;height:64px;border-radius:50%;background:var(--primary-gradient);display:flex;align-items:center;justify-content:center;color:white;font-size:1.75rem;font-weight:800;">
+            <%= profileUser.username.charAt(0).toUpperCase() %>
+          </div>
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <h3 class="mb-0" style="font-family:var(--font-primary);font-weight:800;"><%= profileUser.username %></h3>
+              <span class="role-badge <%= profileUser.role === 'host' ? 'role-badge-host' : 'role-badge-guest' %>">
+                <%= profileUser.role === "host" ? "Host" : "Guest" %>
+              </span>
+            </div>
+            <p class="text-muted mb-0"><%= profileUser.email %></p>
+          </div>
+        </div>
+
+        <form action="/switch-role" method="POST" class="m-0">
+          <input type="hidden" name="role" value="<%= profileUser.role === 'host' ? 'guest' : 'host' %>" />
+          <button type="submit" class="btn-wl btn-wl-primary">
+            <i class="fa-solid fa-repeat"></i>
+            <%= profileUser.role === "host" ? "Switch to traveling" : "Become a host" %>
+          </button>
+        </form>
+      </div>
+
+      <div class="row g-3 my-3">
+        <div class="col-md-4">
+          <a href="/trips" class="text-decoration-none">
+            <div class="info-box-wl text-center h-100">
+              <i class="fa-solid fa-suitcase-rolling mb-2" style="font-size:1.5rem;color:var(--primary);"></i>
+              <h4 class="mb-0"><%= tripCount %></h4>
+              <small class="text-muted">My Trips</small>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a href="/wishlist" class="text-decoration-none">
+            <div class="info-box-wl text-center h-100">
+              <i class="fa-solid fa-heart mb-2" style="font-size:1.5rem;color:var(--primary);"></i>
+              <h4 class="mb-0"><%= wishlistCount %></h4>
+              <small class="text-muted">Saved Stays</small>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <div class="info-box-wl text-center h-100">
+            <i class="fa-solid fa-house-user mb-2" style="font-size:1.5rem;color:var(--accent-indigo);"></i>
+            <h4 class="mb-0"><%= listingCount %></h4>
+            <small class="text-muted">Hosted Properties</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+        <a href="/listings" class="btn-wl btn-wl-outline"><i class="fa-solid fa-compass"></i> Explore Stays</a>
+        <a href="/trips" class="btn-wl btn-wl-outline"><i class="fa-solid fa-suitcase-rolling"></i> View My Trips</a>
+        <a href="/wishlist" class="btn-wl btn-wl-outline"><i class="fa-regular fa-heart"></i> View Wishlist</a>
+        <a href="/logout" class="btn-wl btn-wl-outline text-danger ms-auto"><i class="fa-solid fa-right-from-bracket"></i> Log out</a>
+      </div>
+    </div>
+  </div>
+</div>

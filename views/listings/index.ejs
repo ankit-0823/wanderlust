@@ -5,14 +5,57 @@
   <h1 class="hero-title">Find your next <span>adventure</span></h1>
   <p class="hero-subtitle">Discover unique stays and experiences around the world</p>
   
-  <form action="/listings" method="GET" class="hero-search">
-    <i class="fa-solid fa-magnifying-glass" style="color: rgba(255,255,255,0.4); margin-left: 1rem;"></i>
-    <input type="text" name="q" placeholder="Where do you want to go?" value="<%= typeof q !== 'undefined' ? q : '' %>">
+  <form action="/listings" method="GET" class="hero-search-extended">
+    <div class="search-field-group">
+      <label for="searchDestination">Destination</label>
+      <input
+        id="searchDestination"
+        type="text"
+        name="q"
+        placeholder="Where to?"
+        value="<%= typeof q !== 'undefined' ? q : '' %>"
+      />
+    </div>
+    <div class="search-field-group">
+      <label for="searchCheckin">Check-in</label>
+      <input
+        id="searchCheckin"
+        type="date"
+        name="checkin"
+        min="<%= new Date().toISOString().split('T')[0] %>"
+        value="<%= typeof checkin !== 'undefined' ? checkin : '' %>"
+      />
+    </div>
+    <div class="search-field-group">
+      <label for="searchCheckout">Check-out</label>
+      <input
+        id="searchCheckout"
+        type="date"
+        name="checkout"
+        min="<%= new Date().toISOString().split('T')[0] %>"
+        value="<%= typeof checkout !== 'undefined' ? checkout : '' %>"
+      />
+    </div>
+    <div class="search-field-group search-field-guests">
+      <label for="searchGuests">Guests</label>
+      <select id="searchGuests" name="guests">
+        <option value="">Any</option>
+        <% for (let g = 1; g <= 8; g++) { %>
+          <option value="<%= g %>" <%= String(typeof guests !== 'undefined' ? guests : '') === String(g) ? 'selected' : '' %>><%= g %> <%= g === 1 ? 'guest' : 'guests' %></option>
+        <% } %>
+      </select>
+    </div>
     <button type="submit" class="hero-search-btn">
       <i class="fa-solid fa-magnifying-glass"></i>
       Search
     </button>
   </form>
+
+  <% if((typeof q !== 'undefined' && q) || (typeof checkin !== 'undefined' && checkin) || (typeof guests !== 'undefined' && guests)) { %>
+    <div class="mt-2">
+      <a href="/listings" class="text-white-50 small text-decoration-underline">Clear search filters</a>
+    </div>
+  <% } %>
 </div>
 
 <!-- Category Filters -->
@@ -62,7 +105,15 @@
 <!-- Listings Grid -->
 <% if(allListings.length > 0) { %>
 <div class="listings-grid">
+  <% const savedSet = new Set(typeof wishlistIds !== 'undefined' ? wishlistIds : []); %>
   <% for(let listing of allListings) { %>
+    <%
+      const isSaved = savedSet.has(listing._id.toString());
+      const reviewList = Array.isArray(listing.reviews) ? listing.reviews : [];
+      const avgRating = reviewList.length > 0
+        ? (reviewList.reduce((acc, r) => acc + (r.rating || 0), 0) / reviewList.length).toFixed(1)
+        : null;
+    %>
     <a
       href="/listings/<%= listing._id %>"
       class="listing-link"
@@ -81,13 +132,27 @@
           <div class="card-price-badge">
             &#8377; <%= listing.price.toLocaleString("en-IN") %> <span>/night</span>
           </div>
-          <button type="button" class="card-save-btn" onclick="event.preventDefault(); this.querySelector('i').classList.toggle('fa-solid'); this.querySelector('i').classList.toggle('fa-regular');">
-            <i class="fa-regular fa-heart"></i>
+          <button
+            type="button"
+            class="card-save-btn <%= isSaved ? 'saved' : '' %>"
+            aria-label="<%= isSaved ? 'Remove from wishlist' : 'Save to wishlist' %>"
+            onclick="toggleWishlist(event, '<%= listing._id %>', this)"
+          >
+            <i class="<%= isSaved ? 'fa-solid' : 'fa-regular' %> fa-heart"></i>
           </button>
         </div>
         <div class="card-body">
-          <h5 class="card-title"><%= listing.title %></h5>
-          <p class="card-location"><i class="fa-solid fa-location-dot" style="color:var(--primary);font-size:0.8rem;"></i> <%= listing.location %>, <%= listing.country %></p>
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <h5 class="card-title mb-1"><%= listing.title %></h5>
+            <span class="card-rating-badge">
+              <i class="fa-solid fa-star" style="color: var(--accent-gold);"></i>
+              <%= avgRating ? avgRating : 'New' %>
+            </span>
+          </div>
+          <p class="card-location mb-0">
+            <i class="fa-solid fa-location-dot" style="color:var(--primary);font-size:0.8rem;"></i>
+            <%= listing.location %>, <%= listing.country %>
+          </p>
         </div>
       </div>
     </a>

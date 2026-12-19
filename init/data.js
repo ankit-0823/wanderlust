@@ -449,4 +449,99 @@ const sampleListings = [
   },
 ];
 
-module.exports = { data: sampleListings };
+const propertyDefaultsByCategory = {
+  Beaches: {
+    propertyType: "Villa",
+    maxGuests: 4,
+    bedrooms: 2,
+    beds: 2,
+    bathrooms: 2,
+    amenities: ["WiFi", "Air Conditioning", "Kitchen", "Balcony", "Free Parking"],
+    cancellationPolicy: "Flexible",
+  },
+  Mountains: {
+    propertyType: "Cabin",
+    maxGuests: 4,
+    bedrooms: 2,
+    beds: 2,
+    bathrooms: 1,
+    amenities: ["WiFi", "Fireplace", "Kitchen", "Free Parking"],
+    cancellationPolicy: "Moderate",
+  },
+  Cities: {
+    propertyType: "Apartment",
+    maxGuests: 3,
+    bedrooms: 1,
+    beds: 2,
+    bathrooms: 1,
+    amenities: ["WiFi", "Air Conditioning", "TV", "Dedicated Workspace", "Washer"],
+    cancellationPolicy: "Flexible",
+  },
+  Castles: {
+    propertyType: "Castle",
+    maxGuests: 6,
+    bedrooms: 3,
+    beds: 4,
+    bathrooms: 3,
+    amenities: ["WiFi", "Fireplace", "Kitchen", "Free Parking", "Balcony"],
+    cancellationPolicy: "Strict",
+  },
+  Camping: {
+    propertyType: "Treehouse",
+    maxGuests: 2,
+    bedrooms: 1,
+    beds: 1,
+    bathrooms: 1,
+    amenities: ["Free Parking", "Pet Friendly", "Fireplace"],
+    cancellationPolicy: "Flexible",
+  },
+  Farms: {
+    propertyType: "Cottage",
+    maxGuests: 4,
+    bedrooms: 2,
+    beds: 2,
+    bathrooms: 2,
+    amenities: ["WiFi", "Kitchen", "Free Parking", "Pet Friendly", "Washer"],
+    cancellationPolicy: "Flexible",
+  },
+  Arctic: {
+    propertyType: "Cabin",
+    maxGuests: 4,
+    bedrooms: 2,
+    beds: 2,
+    bathrooms: 1,
+    amenities: ["WiFi", "Fireplace", "Kitchen", "TV"],
+    cancellationPolicy: "Moderate",
+  },
+  Pools: {
+    propertyType: "Villa",
+    maxGuests: 6,
+    bedrooms: 3,
+    beds: 3,
+    bathrooms: 3,
+    amenities: ["WiFi", "Pool", "Air Conditioning", "Kitchen", "TV", "Free Parking"],
+    cancellationPolicy: "Moderate",
+  },
+};
+
+const enrichedSampleListings = sampleListings.map((item) => {
+  const defaults = propertyDefaultsByCategory[item.category] || {
+    propertyType: "House",
+    maxGuests: 2,
+    bedrooms: 1,
+    beds: 1,
+    bathrooms: 1,
+    amenities: ["WiFi", "Kitchen"],
+    cancellationPolicy: "Flexible",
+  };
+  return {
+    ...defaults,
+    checkInTime: "14:00",
+    checkOutTime: "11:00",
+    houseRules:
+      "No smoking indoors. Quiet hours after 10:00 PM. Please treat the property with care.",
+    ...item,
+  };
+});
+
+module.exports = { data: enrichedSampleListings };

@@ -1,0 +1,76 @@
+<nav class="host-navbar">
+  <div class="container-fluid px-3 px-lg-4">
+    <div class="d-flex align-items-center justify-content-between w-100">
+      <!-- Brand -->
+      <a class="host-brand" href="/host">
+        <i class="fa-regular fa-compass"></i>
+        <span>Wanderlust</span>
+        <span class="host-portal-pill">Host</span>
+      </a>
+
+      <!-- Mobile Toggle -->
+      <button class="navbar-toggler d-lg-none border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#hostNavMenu" style="background:none;font-size:1.4rem;">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <!-- Desktop Links -->
+      <div class="d-none d-lg-flex align-items-center gap-1">
+        <a class="host-nav-link <%= activeNav === 'dashboard' ? 'active' : '' %>" href="/host">
+          <i class="fa-solid fa-chart-line me-1"></i> Dashboard
+        </a>
+        <a class="host-nav-link <%= activeNav === 'listings' ? 'active' : '' %>" href="/host/listings">
+          <i class="fa-solid fa-house-chimney me-1"></i> My Listings
+        </a>
+        <a class="host-nav-link <%= activeNav === 'reservations' ? 'active' : '' %>" href="/host/reservations">
+          <i class="fa-solid fa-calendar-check me-1"></i> Reservations
+        </a>
+        <a class="host-nav-link <%= activeNav === 'earnings' ? 'active' : '' %>" href="/host/earnings">
+          <i class="fa-solid fa-indian-rupee-sign me-1"></i> Earnings
+        </a>
+        <a class="host-nav-link host-nav-cta <%= activeNav === 'new' ? 'active' : '' %>" href="/host/listings/new">
+          <i class="fa-solid fa-plus me-1"></i> Add New Listing
+        </a>
+      </div>
+
+      <!-- Desktop Right Controls -->
+      <div class="d-none d-lg-flex align-items-center gap-2">
+        <form action="/switch-role" method="POST" class="m-0">
+          <input type="hidden" name="role" value="guest" />
+          <button type="submit" class="btn-host-switch">
+            <i class="fa-solid fa-suitcase-rolling me-1"></i> Switch to traveling
+          </button>
+        </form>
+        <% if (currUser) { %>
+          <div class="dropdown">
+            <button class="btn-host-user dropdown-toggle" type="button" data-bs-toggle="dropdown">
+              <span class="host-avatar"><%= currUser.username.charAt(0).toUpperCase() %></span>
+              <span><%= currUser.username %></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" style="border-radius:12px;padding:0.5rem;">
+              <li><a class="dropdown-item rounded-2 py-2" href="/listings"><i class="fa-solid fa-globe me-2"></i>View Public Site</a></li>
+              <li><a class="dropdown-item rounded-2 py-2" href="/profile"><i class="fa-regular fa-user me-2"></i>Profile</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item rounded-2 py-2 text-danger" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Log out</a></li>
+            </ul>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="collapse" id="hostNavMenu">
+      <div class="d-lg-none pt-3 pb-2 border-top border-secondary mt-3 d-flex flex-column gap-2">
+        <a class="host-nav-link <%= activeNav === 'dashboard' ? 'active' : '' %>" href="/host">Dashboard</a>
+        <a class="host-nav-link <%= activeNav === 'listings' ? 'active' : '' %>" href="/host/listings">My Listings</a>
+        <a class="host-nav-link <%= activeNav === 'reservations' ? 'active' : '' %>" href="/host/reservations">Reservations</a>
+        <a class="host-nav-link <%= activeNav === 'earnings' ? 'active' : '' %>" href="/host/earnings">Earnings</a>
+        <a class="host-nav-link <%= activeNav === 'new' ? 'active' : '' %>" href="/host/listings/new">+ Add New Listing</a>
+        <form action="/switch-role" method="POST" class="m-0 pt-2 border-top border-secondary">
+          <input type="hidden" name="role" value="guest" />
+          <button type="submit" class="btn-host-switch w-100 text-center">Switch to traveling</button>
+        </form>
+        <a class="host-nav-link text-danger" href="/logout">Log out</a>
+      </div>
+    </div>
+  </div>
+</nav>

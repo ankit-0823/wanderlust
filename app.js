@@ -21,6 +21,8 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const paymentRouter = require("./routes/payment.js");
+const hostRouter = require("./routes/host.js");
+const { isLoggedIn, isHost } = require("./middleware.js");
 
 const isProduction = process.env.NODE_ENV === "production";
 const MONGO_URL =
@@ -110,6 +112,7 @@ app.get("/", (req, res) => {
 });
 
 // Routes
+app.use("/host", isLoggedIn, isHost, hostRouter);
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/", userRouter);

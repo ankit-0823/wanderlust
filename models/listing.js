@@ -34,6 +34,66 @@ const listingSchema = new Schema({
     type: Boolean,
     default: false,
   },
+  isActive: {
+    type: Boolean,
+    default: true,
+  },
+  propertyType: {
+    type: String,
+    enum: [
+      "Apartment",
+      "House",
+      "Villa",
+      "Cabin",
+      "Cottage",
+      "Castle",
+      "Treehouse",
+      "Resort",
+      "Other",
+    ],
+    default: "House",
+  },
+  maxGuests: {
+    type: Number,
+    min: 1,
+    default: 2,
+  },
+  bedrooms: {
+    type: Number,
+    min: 0,
+    default: 1,
+  },
+  beds: {
+    type: Number,
+    min: 1,
+    default: 1,
+  },
+  bathrooms: {
+    type: Number,
+    min: 0,
+    default: 1,
+  },
+  amenities: {
+    type: [String],
+    default: [],
+  },
+  houseRules: {
+    type: String,
+    default: "",
+  },
+  checkInTime: {
+    type: String,
+    default: "14:00",
+  },
+  checkOutTime: {
+    type: String,
+    default: "11:00",
+  },
+  cancellationPolicy: {
+    type: String,
+    enum: ["Flexible", "Moderate", "Strict"],
+    default: "Flexible",
+  },
 
   // ✅ FIX (added only this)
   reviews: [

@@ -1,76 +1,150 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="row mt-4">
+<div class="row mt-4 mb-5">
   <div class="col-12">
-    <h2 class="mb-4" style="font-family: var(--font-primary); font-weight: 800;">
-      <i class="fa-solid fa-suitcase-rolling" style="color: var(--primary);"></i> My Bookings
-    </h2>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+      <div>
+        <h2 class="mb-1" style="font-family: var(--font-primary); font-weight: 800;">
+          <i class="fa-solid fa-suitcase-rolling" style="color: var(--primary);"></i> My Trips
+        </h2>
+        <p class="text-muted mb-0">Track your upcoming stays and review past visits</p>
+      </div>
+      <a href="/listings" class="btn-wl btn-wl-outline">
+        <i class="fa-solid fa-compass"></i> Explore Stays
+      </a>
+    </div>
 
     <% if(bookings && bookings.length > 0) { %>
-      <div class="row">
-        <% for(let booking of bookings) { %>
-          <div class="col-md-6 col-lg-4 mb-4">
-            <div class="card listing-card" style="border: none; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); transition: transform 0.3s ease, box-shadow 0.3s ease;">
-              
-              <% if(booking.listing && booking.listing.image) { %>
-                <img src="<%= booking.listing.image.url %>" class="card-img-top" alt="<%= booking.listing.title %>" style="height: 200px; object-fit: cover;">
-              <% } else { %>
-                <div style="height: 200px; background: var(--gray-200); display: flex; align-items: center; justify-content: center;">
-                  <i class="fa-solid fa-image text-muted" style="font-size: 3rem;"></i>
-                </div>
-              <% } %>
+      <!-- Upcoming Trips -->
+      <h4 class="mb-3" style="font-family: var(--font-primary); font-weight: 700;">
+        Upcoming Stays (<%= upcomingBookings.length %>)
+      </h4>
+      <% if(upcomingBookings.length > 0) { %>
+        <div class="row mb-4">
+          <% for(let booking of upcomingBookings) { %>
+            <div class="col-md-6 col-lg-4 mb-4">
+              <div class="card listing-card h-100" style="border: none; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);">
+                <% if(booking.listing && booking.listing.image) { %>
+                  <img src="<%= booking.listing.image.url %>" class="card-img-top" alt="<%= booking.listing.title %>" style="height: 190px; object-fit: cover;">
+                <% } else { %>
+                  <div style="height: 190px; background: var(--gray-200); display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-image text-muted" style="font-size: 3rem;"></i>
+                  </div>
+                <% } %>
 
-              <div class="card-body" style="padding: 1.25rem;">
-                <h5 class="card-title" style="font-weight: 700; margin-bottom: 0.5rem; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">
-                  <%= booking.listing ? booking.listing.title : "Listing Unavailable" %>
-                </h5>
-                <p class="card-text text-muted mb-3" style="font-size: 0.9rem;">
-                  <i class="fa-solid fa-location-dot"></i> <%= booking.listing ? booking.listing.location + ", " + booking.listing.country : "N/A" %>
-                </p>
-                
-                <div style="background: var(--gray-50); border-radius: var(--radius-md); padding: 0.75rem; margin-bottom: 1rem;">
-                  <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.25rem;">
-                    <span class="text-muted">Check-in:</span>
-                    <strong><%= new Date(booking.checkIn).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) %></strong>
+                <div class="card-body d-flex flex-column" style="padding: 1.25rem;">
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                    <h5 class="card-title mb-0" style="font-weight: 700;">
+                      <%= booking.listing ? booking.listing.title : "Listing Unavailable" %>
+                    </h5>
+                    <span class="badge <%= booking.status === 'confirmed' ? 'bg-success' : 'bg-warning text-dark' %>" style="border-radius: 2rem;">
+                      <%= booking.status.charAt(0).toUpperCase() + booking.status.slice(1) %>
+                    </span>
                   </div>
-                  <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.25rem;">
-                    <span class="text-muted">Check-out:</span>
-                    <strong><%= new Date(booking.checkOut).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) %></strong>
+                  <p class="card-text text-muted mb-3" style="font-size: 0.9rem;">
+                    <i class="fa-solid fa-location-dot" style="color:var(--primary);"></i>
+                    <%= booking.listing ? booking.listing.location + ", " + booking.listing.country : "N/A" %>
+                  </p>
+                  
+                  <div style="background: var(--gray-50); border-radius: var(--radius-md); padding: 0.75rem; margin-bottom: 1rem;">
+                    <div class="d-flex justify-content-between small mb-1">
+                      <span class="text-muted">Check-in</span>
+                      <strong><%= new Date(booking.checkIn).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) %></strong>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-1">
+                      <span class="text-muted">Check-out</span>
+                      <strong><%= new Date(booking.checkOut).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) %></strong>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                      <span class="text-muted">Guests</span>
+                      <strong><%= booking.guests %></strong>
+                    </div>
                   </div>
-                  <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
-                    <span class="text-muted">Guests:</span>
-                    <strong><%= booking.guests %></strong>
-                  </div>
-                </div>
 
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <div>
-                    <span style="font-size: 0.8rem; color: var(--gray-500); display: block;">Total Paid</span>
-                    <strong style="color: var(--primary); font-size: 1.1rem;">&#8377; <%= booking.totalAmount.toLocaleString('en-IN') %></strong>
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted small">Total Paid</span>
+                    <strong style="color: var(--primary); font-size: 1.05rem;">&#8377; <%= booking.totalAmount.toLocaleString('en-IN') %></strong>
                   </div>
-                  <div>
-                    <% if(booking.status === 'confirmed') { %>
-                      <span class="badge bg-success" style="padding: 0.4rem 0.6rem; border-radius: 2rem;">Confirmed</span>
-                    <% } else if(booking.status === 'pending') { %>
-                      <span class="badge bg-warning text-dark" style="padding: 0.4rem 0.6rem; border-radius: 2rem;">Pending</span>
-                    <% } else { %>
-                      <span class="badge bg-danger" style="padding: 0.4rem 0.6rem; border-radius: 2rem;">Cancelled</span>
-                    <% } %>
-                  </div>
+
+                  <% if(booking.listing) { %>
+                    <div class="d-flex gap-2 mt-auto">
+                      <a href="/listings/<%= booking.listing._id %>" class="btn-wl btn-wl-outline flex-grow-1 justify-content-center" style="font-size:0.85rem;padding:0.5rem 0.75rem;">
+                        View Stay
+                      </a>
+                      <% if(booking.status === 'confirmed' || booking.status === 'completed') { %>
+                        <a href="/listings/<%= booking.listing._id %>#reviews" class="btn-wl btn-wl-primary flex-grow-1 justify-content-center" style="font-size:0.85rem;padding:0.5rem 0.75rem;">
+                          <i class="fa-solid fa-star"></i> Review
+                        </a>
+                      <% } %>
+                    </div>
+                  <% } %>
                 </div>
               </div>
-              
-              <% if(booking.listing) { %>
-                <a href="/listings/<%= booking.listing._id %>" class="stretched-link"></a>
-              <% } %>
             </div>
-          </div>
-        <% } %>
-      </div>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="p-4 mb-4 text-muted bg-white border rounded-4">
+          No upcoming trips scheduled right now.
+        </div>
+      <% } %>
+
+      <!-- Past & Cancelled Trips -->
+      <h4 class="mb-3 mt-4" style="font-family: var(--font-primary); font-weight: 700;">
+        Past &amp; Cancelled Trips (<%= pastBookings.length %>)
+      </h4>
+      <% if(pastBookings.length > 0) { %>
+        <div class="row">
+          <% for(let booking of pastBookings) { %>
+            <div class="col-md-6 col-lg-4 mb-4">
+              <div class="card listing-card h-100" style="border: none; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); opacity: 0.95;">
+                <% if(booking.listing && booking.listing.image) { %>
+                  <img src="<%= booking.listing.image.url %>" class="card-img-top" alt="<%= booking.listing.title %>" style="height: 170px; object-fit: cover;">
+                <% } %>
+                <div class="card-body d-flex flex-column" style="padding: 1.25rem;">
+                  <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                    <h5 class="card-title mb-0" style="font-weight: 700;">
+                      <%= booking.listing ? booking.listing.title : "Listing Unavailable" %>
+                    </h5>
+                    <% if(booking.status === 'cancelled') { %>
+                      <span class="badge bg-danger" style="border-radius: 2rem;">Cancelled</span>
+                    <% } else { %>
+                      <span class="badge bg-secondary" style="border-radius: 2rem;">Completed</span>
+                    <% } %>
+                  </div>
+                  <p class="card-text text-muted small mb-2">
+                    <%= new Date(booking.checkIn).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) %>
+                    –
+                    <%= new Date(booking.checkOut).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) %>
+                  </p>
+                  <strong class="mb-3" style="color: var(--gray-800);">&#8377; <%= booking.totalAmount.toLocaleString('en-IN') %></strong>
+
+                  <% if(booking.listing) { %>
+                    <div class="d-flex gap-2 mt-auto">
+                      <a href="/listings/<%= booking.listing._id %>" class="btn-wl btn-wl-outline flex-grow-1 justify-content-center" style="font-size:0.85rem;padding:0.5rem 0.75rem;">
+                        View Stay
+                      </a>
+                      <% if(booking.status === 'confirmed' || booking.status === 'completed') { %>
+                        <a href="/listings/<%= booking.listing._id %>#reviews" class="btn-wl btn-wl-primary flex-grow-1 justify-content-center" style="font-size:0.85rem;padding:0.5rem 0.75rem;">
+                          <i class="fa-solid fa-star"></i> Leave Review
+                        </a>
+                      <% } %>
+                    </div>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="p-4 text-muted bg-white border rounded-4">
+          No past or cancelled trips yet.
+        </div>
+      <% } %>
     <% } else { %>
       <div class="text-center py-5" style="background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);">
         <i class="fa-regular fa-calendar-xmark text-muted mb-3" style="font-size: 4rem;"></i>
-        <h4 style="font-family: var(--font-primary); font-weight: 700;">No Bookings Yet</h4>
+        <h4 style="font-family: var(--font-primary); font-weight: 700;">No Trips Yet</h4>
         <p class="text-muted mb-4">You haven't booked any places yet. Start exploring!</p>
         <a href="/listings" class="btn-wl btn-wl-primary">Explore Listings</a>
       </div>

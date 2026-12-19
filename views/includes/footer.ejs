@@ -22,7 +22,18 @@
       <h6 class="footer-heading">Explore</h6>
       <ul class="footer-links">
         <li><a href="/listings">All Listings</a></li>
-        <li><a href="/listings/new">Become a Host</a></li>
+        <% if (currUser && currUser.role === "host") { %>
+          <li><a href="/listings/new">Add a Listing</a></li>
+        <% } else if (currUser) { %>
+          <li>
+            <form action="/switch-role" method="POST" class="d-inline m-0">
+              <input type="hidden" name="role" value="host" />
+              <button type="submit" class="border-0 bg-transparent p-0" style="color:inherit;font:inherit;cursor:pointer;">Become a Host</button>
+            </form>
+          </li>
+        <% } else { %>
+          <li><a href="/signup">Become a Host</a></li>
+        <% } %>
         <li><a href="#">Trending Destinations</a></li>
         <li><a href="#">Travel Guides</a></li>
       </ul>

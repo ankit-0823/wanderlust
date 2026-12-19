@@ -9,9 +9,9 @@
       </a>
 
       <!-- Search Bar (Desktop) -->
-      <form action="/listings" method="GET" class="search-bar-nav d-none d-md-flex mx-3">
-        <input type="text" name="q" placeholder="Search destinations..." autocomplete="off">
-        <button type="submit" class="search-btn-nav">
+      <form action="/listings" method="GET" class="search-bar-nav d-none d-lg-flex mx-3">
+        <input type="text" name="q" placeholder="Search destinations..." autocomplete="off" value="<%= typeof q !== 'undefined' ? q : '' %>">
+        <button type="submit" class="search-btn-nav" aria-label="Search">
           <i class="fa-solid fa-magnifying-glass"></i>
         </button>
       </form>
@@ -24,10 +24,40 @@
       <!-- Nav Links (Desktop) -->
       <div class="d-none d-md-flex align-items-center gap-1">
         <a class="nav-link-wl" href="/listings">Explore</a>
-        <% if(currUser) { %>
-          <a class="nav-link-wl" href="/listings/new">
-            <i class="fa-solid fa-plus" style="font-size:0.8rem"></i> Host
+
+        <% if(!currUser || currUser.role !== "host") { %>
+          <!-- Guest & Visitor Navigation (no hosting actions like + Host / Add Listing) -->
+          <a class="nav-link-wl" href="/wishlist">
+            <i class="fa-regular fa-heart me-1" style="font-size:0.85rem"></i>Wishlist
           </a>
+          <a class="nav-link-wl" href="/trips">
+            <i class="fa-solid fa-suitcase-rolling me-1" style="font-size:0.85rem"></i>My Trips
+          </a>
+          <% if(currUser) { %>
+            <a class="nav-link-wl" href="/profile">Profile</a>
+            <form action="/switch-role" method="POST" class="d-inline m-0">
+              <input type="hidden" name="role" value="host" />
+              <button type="submit" class="nav-link-wl border-0 bg-transparent" style="cursor:pointer;">
+                Become a host
+              </button>
+            </form>
+          <% } else { %>
+            <a class="nav-link-wl" href="/signup">Become a host</a>
+          <% } %>
+        <% } else { %>
+          <!-- Host Mode Navigation -->
+          <a class="nav-link-wl" href="/host">
+            <i class="fa-solid fa-chart-line me-1" style="font-size:0.85rem"></i>Host Dashboard
+          </a>
+          <a class="nav-link-wl" href="/host/listings/new">
+            <i class="fa-solid fa-plus" style="font-size:0.8rem"></i> Add Listing
+          </a>
+          <form action="/switch-role" method="POST" class="d-inline m-0">
+            <input type="hidden" name="role" value="guest" />
+            <button type="submit" class="nav-link-wl border-0 bg-transparent" style="cursor:pointer;">
+              <i class="fa-solid fa-suitcase-rolling me-1" style="font-size:0.8rem"></i>Switch to traveling
+            </button>
+          </form>
         <% } %>
         
         <div class="d-flex align-items-center gap-2 ms-2">
@@ -40,14 +70,31 @@
                 <div style="width:28px;height:28px;border-radius:50%;background:var(--primary-gradient);display:flex;align-items:center;justify-content:center;color:white;font-size:0.75rem;font-weight:700;">
                   <%= currUser.username.charAt(0).toUpperCase() %>
                 </div>
-                <%= currUser.username %>
+                <span><%= currUser.username %></span>
+                <span class="role-badge <%= currUser.role === 'host' ? 'role-badge-host' : 'role-badge-guest' %>">
+                  <%= currUser.role === "host" ? "Host" : "Guest" %>
+                </span>
               </button>
               <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" style="border-radius:12px;padding:0.5rem;">
-                <li><a class="dropdown-item rounded-2 py-2" href="/listings/new"><i class="fa-solid fa-plus me-2"></i>Create Listing</a></li>
+                <li><a class="dropdown-item rounded-2 py-2" href="/profile"><i class="fa-regular fa-user me-2"></i>Profile</a></li>
+                <li><a class="dropdown-item rounded-2 py-2" href="/trips"><i class="fa-solid fa-suitcase-rolling me-2"></i>My Trips</a></li>
+                <li><a class="dropdown-item rounded-2 py-2" href="/wishlist"><i class="fa-regular fa-heart me-2"></i>Wishlist</a></li>
+                <% if(currUser.role === "host") { %>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item rounded-2 py-2" href="/host"><i class="fa-solid fa-chart-line me-2"></i>Host Dashboard</a></li>
+                  <li><a class="dropdown-item rounded-2 py-2" href="/host/listings/new"><i class="fa-solid fa-plus me-2"></i>Create Listing</a></li>
+                <% } %>
                 <li>
-                  <a class="dropdown-item rounded-2 py-2" href="/payment/bookings">
-                    <i class="fa-solid fa-suitcase-rolling me-2"></i>My Bookings
-                  </a>
+                  <form action="/switch-role" method="POST" class="m-0">
+                    <input type="hidden" name="role" value="<%= currUser.role === 'host' ? 'guest' : 'host' %>" />
+                    <button type="submit" class="dropdown-item rounded-2 py-2">
+                      <% if(currUser.role === "host") { %>
+                        <i class="fa-solid fa-repeat me-2"></i>Switch to traveling
+                      <% } else { %>
+                        <i class="fa-solid fa-repeat me-2"></i>Become a host
+                      <% } %>
+                    </button>
+                  </form>
                 </li>
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item rounded-2 py-2 text-danger" href="/logout"><i class="fa-solid fa-right-from-bracket me-2"></i>Log out</a></li>
@@ -70,9 +117,22 @@
         </form>
         
         <a class="nav-link-wl d-block py-2" href="/listings">Explore</a>
+        <a class="nav-link-wl d-block py-2" href="/wishlist"><i class="fa-regular fa-heart me-1"></i> Wishlist</a>
+        <a class="nav-link-wl d-block py-2" href="/trips"><i class="fa-solid fa-suitcase-rolling me-1"></i> My Trips</a>
         <% if(currUser) { %>
-          <a class="nav-link-wl d-block py-2" href="/listings/new"><i class="fa-solid fa-plus me-1"></i> Create Listing</a>
-          <a class="nav-link-wl d-block py-2" href="/payment/bookings"><i class="fa-solid fa-suitcase-rolling me-1"></i> My Bookings</a>
+          <a class="nav-link-wl d-block py-2" href="/profile"><i class="fa-regular fa-user me-1"></i> Profile</a>
+          <% if(currUser.role === "host") { %>
+            <a class="nav-link-wl d-block py-2" href="/listings/new"><i class="fa-solid fa-plus me-1"></i> Create Listing</a>
+          <% } %>
+          <form action="/switch-role" method="POST" class="m-0">
+            <input type="hidden" name="role" value="<%= currUser.role === 'host' ? 'guest' : 'host' %>" />
+            <button type="submit" class="nav-link-wl d-block py-2 border-0 bg-transparent text-start w-100">
+              <i class="fa-solid fa-repeat me-1"></i>
+              <%= currUser.role === "host" ? "Switch to traveling" : "Become a host" %>
+            </button>
+          </form>
+        <% } else { %>
+          <a class="nav-link-wl d-block py-2" href="/signup">Become a host</a>
         <% } %>
         <hr>
         <% if(!currUser) { %>
@@ -84,6 +144,9 @@
               <%= currUser.username.charAt(0).toUpperCase() %>
             </div>
             <strong><%= currUser.username %></strong>
+            <span class="role-badge <%= currUser.role === 'host' ? 'role-badge-host' : 'role-badge-guest' %>">
+              <%= currUser.role === "host" ? "Host" : "Guest" %>
+            </span>
           </div>
           <a href="/logout" class="btn-auth btn-auth-outline d-block text-center text-danger mt-3">Log out</a>
         <% } %>

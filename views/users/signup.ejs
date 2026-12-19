@@ -17,6 +17,29 @@
       <p class="subtitle">Create your free account and start exploring.</p>
 
       <form action="/signup" method="POST" class="needs-validation" novalidate>
+        <!-- Role Selection -->
+        <div class="mb-3">
+          <label class="form-label">How will you use Wanderlust?</label>
+          <div class="role-selector-grid">
+            <label class="role-option-card">
+              <input type="radio" name="role" value="guest" checked required />
+              <span class="role-option-body">
+                <i class="fa-solid fa-suitcase-rolling"></i>
+                <strong>I want to book stays</strong>
+                <small>Discover and reserve unique places</small>
+              </span>
+            </label>
+            <label class="role-option-card">
+              <input type="radio" name="role" value="host" required />
+              <span class="role-option-body">
+                <i class="fa-solid fa-house-user"></i>
+                <strong>I want to host my property</strong>
+                <small>List your space and welcome guests</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
         <!-- Username -->
         <div class="mb-3">
           <label for="username" class="form-label">Username</label>

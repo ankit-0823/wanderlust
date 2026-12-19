@@ -1,0 +1,115 @@
+<% layout("/layouts/hostBoilerplate") %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+  <div>
+    <h2 class="mb-1" style="font-family: var(--font-primary); font-weight: 800;">Host Dashboard</h2>
+    <p class="text-muted mb-0">Welcome back, <%= currUser.username %>. Here's how your properties are performing.</p>
+  </div>
+  <a href="/host/listings/new" class="btn-wl btn-wl-primary">
+    <i class="fa-solid fa-plus"></i> Add New Listing
+  </a>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="host-stat-card">
+      <div class="host-stat-icon" style="background: rgba(255, 56, 92, 0.12); color: var(--primary);">
+        <i class="fa-solid fa-house-chimney"></i>
+      </div>
+      <div>
+        <small class="text-muted d-block">Active Listings</small>
+        <h3 class="mb-0"><%= stats.activeListingsCount %> <span class="text-muted fw-normal fs-6">/ <%= stats.totalListingsCount %></span></h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="host-stat-card">
+      <div class="host-stat-icon" style="background: rgba(79, 70, 229, 0.12); color: var(--accent-indigo);">
+        <i class="fa-solid fa-calendar-days"></i>
+      </div>
+      <div>
+        <small class="text-muted d-block">Upcoming Bookings</small>
+        <h3 class="mb-0"><%= stats.upcomingBookingsCount %></h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="host-stat-card">
+      <div class="host-stat-icon" style="background: rgba(20, 184, 166, 0.14); color: var(--accent-teal);">
+        <i class="fa-solid fa-suitcase-rolling"></i>
+      </div>
+      <div>
+        <small class="text-muted d-block">Total Bookings</small>
+        <h3 class="mb-0"><%= stats.totalBookingsCount %></h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="host-stat-card">
+      <div class="host-stat-icon" style="background: rgba(245, 158, 11, 0.14); color: var(--accent-gold);">
+        <i class="fa-solid fa-indian-rupee-sign"></i>
+      </div>
+      <div>
+        <small class="text-muted d-block">Total Earnings (Test Mode)</small>
+        <h3 class="mb-0">&#8377; <%= stats.totalEarnings.toLocaleString("en-IN") %></h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Latest Reservations -->
+<div class="bg-white rounded-4 shadow-sm border p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0" style="font-family: var(--font-primary); font-weight: 700;">Latest Reservations</h5>
+    <a href="/host/reservations" class="small fw-semibold text-decoration-none" style="color: var(--primary);">View all &rarr;</a>
+  </div>
+
+  <% if (latestReservations.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Guest</th>
+            <th>Property</th>
+            <th>Dates</th>
+            <th>Guests</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (let r of latestReservations) { %>
+            <tr>
+              <td><strong><%= r.user ? r.user.username : "Guest" %></strong></td>
+              <td><%= r.listing ? r.listing.title : "Deleted Listing" %></td>
+              <td class="small">
+                <%= new Date(r.checkIn).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) %>
+                &ndash;
+                <%= new Date(r.checkOut).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) %>
+              </td>
+              <td><%= r.guests %></td>
+              <td><strong>&#8377; <%= r.totalAmount.toLocaleString("en-IN") %></strong></td>
+              <td>
+                <% if (r.status === "confirmed") { %>
+                  <span class="badge bg-success rounded-pill">Upcoming</span>
+                <% } else if (r.status === "completed") { %>
+                  <span class="badge bg-primary rounded-pill">Completed</span>
+                <% } else if (r.status === "cancelled") { %>
+                  <span class="badge bg-danger rounded-pill">Cancelled</span>
+                <% } else { %>
+                  <span class="badge bg-warning text-dark rounded-pill">Pending</span>
+                <% } %>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="text-center py-4 text-muted">
+      <i class="fa-regular fa-calendar mb-2" style="font-size: 2rem;"></i>
+      <p class="mb-0">No reservations on your listings yet.</p>
+    </div>
+  <% } %>
+</div>

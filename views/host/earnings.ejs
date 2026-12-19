@@ -1,0 +1,72 @@
+<% layout("/layouts/hostBoilerplate") %>
+
+<div class="mb-4">
+  <h2 class="mb-1" style="font-family: var(--font-primary); font-weight: 800;">Earnings</h2>
+  <p class="text-muted mb-0">Summary of your paid Razorpay test-mode bookings across all properties.</p>
+</div>
+
+<!-- Earnings Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="host-stat-card">
+      <div class="host-stat-icon" style="background: rgba(255, 56, 92, 0.12); color: var(--primary);">
+        <i class="fa-solid fa-wallet"></i>
+      </div>
+      <div>
+        <small class="text-muted d-block">Total Earnings (Paid)</small>
+        <h3 class="mb-0">&#8377; <%= totalEarnings.toLocaleString("en-IN") %></h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="host-stat-card">
+      <div class="host-stat-icon" style="background: rgba(20, 184, 166, 0.14); color: var(--accent-teal);">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div>
+        <small class="text-muted d-block">Completed Stays</small>
+        <h3 class="mb-0">&#8377; <%= completedEarnings.toLocaleString("en-IN") %></h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="host-stat-card">
+      <div class="host-stat-icon" style="background: rgba(79, 70, 229, 0.12); color: var(--accent-indigo);">
+        <i class="fa-solid fa-hourglass-half"></i>
+      </div>
+      <div>
+        <small class="text-muted d-block">Upcoming Confirmed</small>
+        <h3 class="mb-0">&#8377; <%= upcomingEarnings.toLocaleString("en-IN") %></h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Breakdown by Property -->
+<div class="bg-white rounded-4 shadow-sm border p-4 mb-4">
+  <h5 class="mb-3" style="font-family: var(--font-primary); font-weight: 700;">Earnings by Property</h5>
+  <% if (listingBreakdown.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Property</th>
+            <th>Paid Bookings</th>
+            <th class="text-end">Total Earned</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (let row of listingBreakdown) { %>
+            <tr>
+              <td><strong><%= row.listing.title %></strong> <span class="text-muted small">(<%= row.listing.location %>, <%= row.listing.country %>)</span></td>
+              <td><%= row.bookingsCount %></td>
+              <td class="text-end"><strong>&#8377; <%= row.earnings.toLocaleString("en-IN") %></strong></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="text-muted mb-0">Add a listing to start tracking property earnings.</p>
+  <% } %>
+</div>

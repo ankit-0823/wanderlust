@@ -113,6 +113,60 @@
     }
   };
 
+  // ---------- Wishlist Toggle ----------
+  window.toggleWishlist = async function (event, listingId, btn) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    try {
+      const res = await fetch(`/wishlist/${listingId}`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
+      const data = await res.json();
+      if (data && data.success) {
+        const icon = btn.querySelector("i");
+        const label = btn.querySelector("span");
+        if (data.saved) {
+          btn.classList.add("saved");
+          if (icon) {
+            icon.classList.remove("fa-regular");
+            icon.classList.add("fa-solid");
+          }
+          if (label) label.textContent = "Saved";
+          btn.setAttribute("aria-label", "Remove from wishlist");
+        } else {
+          btn.classList.remove("saved");
+          if (icon) {
+            icon.classList.remove("fa-solid");
+            icon.classList.add("fa-regular");
+          }
+          if (label) label.textContent = "Save";
+          btn.setAttribute("aria-label", "Save to wishlist");
+          // If we are on the Wishlist page, remove the card cleanly
+          if (window.location.pathname === "/wishlist") {
+            const cardLink = btn.closest(".listing-link");
+            if (cardLink) cardLink.remove();
+            if (document.querySelectorAll(".listings-grid .listing-link").length === 0) {
+              window.location.reload();
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Wishlist toggle error:", err);
+    }
+  };
+
   // ---------- Image Lazy Loading ----------
   if ("loading" in HTMLImageElement.prototype) {
     const images = document.querySelectorAll('img[loading="lazy"]');

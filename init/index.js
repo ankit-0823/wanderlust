@@ -18,16 +18,24 @@ async function main() {
 
   let ownerId = process.env.SEED_OWNER_ID;
   if (!ownerId) {
-    let existingUser = await User.findOne({});
-    if (!existingUser) {
-      const demoUser = new User({
-        username: "wanderlust_host",
-        email: "host@wanderlust.demo",
-      });
-      existingUser = await User.register(demoUser, "DemoHost@12345");
-      console.log("Created default host user: wanderlust_host");
+    let hostUser = await User.findOne({ role: "host" });
+    if (!hostUser) {
+      hostUser = await User.findOne({});
+      if (hostUser) {
+        hostUser.role = "host";
+        await hostUser.save();
+        console.log(`Promoted existing user '${hostUser.username}' to host.`);
+      } else {
+        const demoUser = new User({
+          username: "wanderlust_host",
+          email: "host@wanderlust.demo",
+          role: "host",
+        });
+        hostUser = await User.register(demoUser, "DemoHost@12345");
+        console.log("Created default host user: wanderlust_host");
+      }
     }
-    ownerId = existingUser._id;
+    ownerId = hostUser._id;
   }
 
   await Listing.deleteMany({});
