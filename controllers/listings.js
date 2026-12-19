@@ -60,9 +60,18 @@ module.exports.createListing = async (req, res, next) => {
   let url = req.file.path;
   let filename = req.file.filename;
 
-  const newListing = new Listing(req.body.listing);
+  const listingData = { ...req.body.listing };
+  if (!listingData.category) {
+    delete listingData.category;
+  }
+  listingData.isTrending =
+    listingData.isTrending === "true" ||
+    listingData.isTrending === "on" ||
+    listingData.isTrending === true;
+
+  const newListing = new Listing(listingData);
   newListing.owner = req.user._id;
-  newListing.image = {url, filename};
+  newListing.image = { url, filename };
 
   newListing.geometry = response.body.features[0].geometry;
   let savedListing = await newListing.save();
@@ -86,7 +95,19 @@ module.exports.renderEditForm = async (req, res) => {
 
 module.exports.updateListing = async (req, res) => {
     let { id } = req.params;
-    let listing = await Listing.findByIdAndUpdate(id, { ...req.body.listing });
+    const updateData = { ...req.body.listing };
+    updateData.isTrending =
+      updateData.isTrending === "true" ||
+      updateData.isTrending === "on" ||
+      updateData.isTrending === true;
+
+    const updateOps = { $set: updateData };
+    if (!updateData.category) {
+      delete updateData.category;
+      updateOps.$unset = { category: "" };
+    }
+
+    let listing = await Listing.findByIdAndUpdate(id, updateOps, { new: true });
 
     if (typeof req.file !== "undefined") {
         let url = req.file.path;

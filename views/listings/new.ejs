@@ -86,6 +86,38 @@
         <div class="invalid-feedback">Location is required</div>
       </div>
 
+      <div class="row align-items-center">
+        <div class="mb-3 col-md-8">
+          <label for="category" class="form-label">Category <span class="text-muted">(optional)</span></label>
+          <select name="listing[category]" id="category" class="form-select">
+            <option value="">Select a category</option>
+            <option value="Beaches">Beaches</option>
+            <option value="Mountains">Mountains</option>
+            <option value="Cities">Cities</option>
+            <option value="Castles">Castles</option>
+            <option value="Camping">Camping</option>
+            <option value="Farms">Farms</option>
+            <option value="Arctic">Arctic</option>
+            <option value="Pools">Pools</option>
+          </select>
+        </div>
+
+        <div class="mb-3 col-md-4 pt-md-4">
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              name="listing[isTrending]"
+              value="true"
+              id="isTrending"
+            />
+            <label class="form-check-label" for="isTrending">
+              Mark as Trending
+            </label>
+          </div>
+        </div>
+      </div>
+
       <button class="btn-wl btn-wl-primary mt-3" style="width:100%;">
         <i class="fa-solid fa-plus"></i> Create Listing
       </button>

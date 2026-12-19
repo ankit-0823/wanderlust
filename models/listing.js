@@ -17,6 +17,23 @@ const listingSchema = new Schema({
   price: Number,
   location: String,
   country: String,
+  category: {
+    type: String,
+    enum: [
+      "Beaches",
+      "Mountains",
+      "Cities",
+      "Castles",
+      "Camping",
+      "Farms",
+      "Arctic",
+      "Pools",
+    ],
+  },
+  isTrending: {
+    type: Boolean,
+    default: false,
+  },
 
   // ✅ FIX (added only this)
   reviews: [

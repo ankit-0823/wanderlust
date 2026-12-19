@@ -75,26 +75,41 @@
   document.head.appendChild(styleSheet);
 
   // ---------- Category Filter (Client-side) ----------
-  window.filterCategory = function (category) {
+  window.filterCategory = function (category, pillEl) {
     // Update active pill
     document.querySelectorAll(".category-pill").forEach(function (pill) {
       pill.classList.remove("active");
     });
-    event.currentTarget.classList.add("active");
+    if (pillEl) {
+      pillEl.classList.add("active");
+    }
 
     // Filter cards
     const cards = document.querySelectorAll(".listing-link");
+    let visibleCount = 0;
+
     cards.forEach(function (card) {
-      card.style.display = "";
+      const cardCategory = (card.dataset.category || "").trim();
+      const isTrending = card.dataset.trending === "true";
+
+      let shouldShow = false;
+      if (!category || category === "all") {
+        shouldShow = true;
+      } else if (category === "trending") {
+        shouldShow = isTrending;
+      } else {
+        shouldShow = cardCategory.toLowerCase() === category.toLowerCase();
+      }
+
+      card.style.display = shouldShow ? "" : "none";
+      if (shouldShow) {
+        visibleCount++;
+      }
     });
 
-    // For now, just visual feedback – full filter would need backend
-    if (category) {
-      // Smooth scroll to listings
-      const grid = document.querySelector(".listings-grid");
-      if (grid) {
-        grid.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+    const emptyState = document.getElementById("categoryEmptyState");
+    if (emptyState) {
+      emptyState.style.display = visibleCount === 0 ? "block" : "none";
     }
   };
 

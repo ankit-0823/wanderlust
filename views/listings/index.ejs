@@ -17,39 +17,43 @@
 
 <!-- Category Filters -->
 <div class="category-filters">
-  <div class="category-pill active" onclick="filterCategory('')">
+  <div class="category-pill active" data-filter="all" onclick="filterCategory('all', this)">
+    <i class="fa-solid fa-border-all"></i>
+    All Listings
+  </div>
+  <div class="category-pill" data-filter="trending" onclick="filterCategory('trending', this)">
     <i class="fa-solid fa-fire"></i>
     Trending
   </div>
-  <div class="category-pill" onclick="filterCategory('beach')">
+  <div class="category-pill" data-filter="Beaches" onclick="filterCategory('Beaches', this)">
     <i class="fa-solid fa-umbrella-beach"></i>
     Beaches
   </div>
-  <div class="category-pill" onclick="filterCategory('mountain')">
+  <div class="category-pill" data-filter="Mountains" onclick="filterCategory('Mountains', this)">
     <i class="fa-solid fa-mountain-sun"></i>
     Mountains
   </div>
-  <div class="category-pill" onclick="filterCategory('city')">
+  <div class="category-pill" data-filter="Cities" onclick="filterCategory('Cities', this)">
     <i class="fa-solid fa-city"></i>
     Cities
   </div>
-  <div class="category-pill" onclick="filterCategory('castle')">
+  <div class="category-pill" data-filter="Castles" onclick="filterCategory('Castles', this)">
     <i class="fa-solid fa-chess-rook"></i>
     Castles
   </div>
-  <div class="category-pill" onclick="filterCategory('camping')">
+  <div class="category-pill" data-filter="Camping" onclick="filterCategory('Camping', this)">
     <i class="fa-solid fa-campground"></i>
     Camping
   </div>
-  <div class="category-pill" onclick="filterCategory('farm')">
+  <div class="category-pill" data-filter="Farms" onclick="filterCategory('Farms', this)">
     <i class="fa-solid fa-tractor"></i>
     Farms
   </div>
-  <div class="category-pill" onclick="filterCategory('arctic')">
+  <div class="category-pill" data-filter="Arctic" onclick="filterCategory('Arctic', this)">
     <i class="fa-regular fa-snowflake"></i>
     Arctic
   </div>
-  <div class="category-pill" onclick="filterCategory('pool')">
+  <div class="category-pill" data-filter="Pools" onclick="filterCategory('Pools', this)">
     <i class="fa-solid fa-water-ladder"></i>
     Pools
   </div>
@@ -59,7 +63,12 @@
 <% if(allListings.length > 0) { %>
 <div class="listings-grid">
   <% for(let listing of allListings) { %>
-    <a href="/listings/<%= listing._id %>" class="listing-link">
+    <a
+      href="/listings/<%= listing._id %>"
+      class="listing-link"
+      data-category="<%= listing.category || '' %>"
+      data-trending="<%= listing.isTrending ? 'true' : 'false' %>"
+    >
       <div class="listing-card fade-in">
         <div class="card-img-wrapper">
           <img
@@ -83,6 +92,14 @@
       </div>
     </a>
   <% } %>
+</div>
+<div id="categoryEmptyState" class="empty-state" style="display: none;">
+  <i class="fa-solid fa-compass"></i>
+  <h3>No listings in this category yet</h3>
+  <p>Try another filter or explore all listings</p>
+  <button type="button" class="btn-wl btn-wl-primary mt-3" onclick="filterCategory('all', document.querySelector('.category-pill[data-filter=all]'))">
+    Show All Listings
+  </button>
 </div>
 <% } else { %>
 <div class="empty-state">
