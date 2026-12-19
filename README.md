@@ -1,111 +1,117 @@
-# Wanderlust 🌍
+# Wanderlust
 
-Wanderlust is a fully-featured, full-stack web application inspired by Airbnb. It allows users to explore, host, and book stunning accommodations around the world. Built with a modern Node.js stack, it features a premium user interface, secure payment processing, and interactive maps.
+A full-stack, two-sided vacation rental marketplace with separate Guest and Host experiences, interactive maps, cloud image uploads, and Razorpay test-mode bookings.
 
-## 🌐 Live Demo
+## Live Demo
 
-**Live URL:** [https://wanderlust-vks4.onrender.com](https://wanderlust-vks4.onrender.com)
+**Live URL:** https://wanderlust-vks4.onrender.com
 
-> *Note: Hosted on Render's free tier — if the server has been idle for 15 minutes, the first load may take ~50 seconds to wake up.*
-
----
-
-## ✨ Features
-
-- **User Authentication & Authorization**: Secure signup and login functionality using Passport.js. Route protection ensures only authorized users can create, edit, or delete listings.
-- **Explore & Search**: Browse beautiful property listings with an integrated search bar to find destinations by title, location, or country.
-- **Interactive Maps**: Powered by Mapbox GL JS, featuring automatic geocoding to accurately pin property locations on the map.
-- **Secure Bookings**: Fully functional payment gateway integration using Razorpay, allowing users to securely book their stays.
-- **My Bookings Dashboard**: A dedicated user dashboard to track upcoming and past trips with status indicators and payment summaries.
-- **Reviews & Ratings**: Logged-in users can leave reviews and star ratings for properties they've visited.
-- **Cloud Image Uploads**: Hosts can seamlessly upload property images, securely stored via Cloudinary.
-- **Premium UI/UX**: Custom-designed using modern CSS features (glassmorphism, gradients, micro-animations) for a beautiful, responsive, mobile-first experience.
+> **Note:** Hosted on Render's free tier, which spins down after 15 minutes of inactivity. The first page load after sleep can take about a minute while the server wakes up.
 
 ---
 
-## 🛠️ Tech Stack
+## Features
 
-### Frontend
-- **HTML5 & CSS3** (Custom styling, CSS Variables, Flexbox, Grid)
-- **EJS (Embedded JavaScript)** templating with `ejs-mate` for layouts
-- **Bootstrap 5** for grid structure and responsive utilities
-- **Mapbox GL JS** for interactive mapping
-- **Razorpay Checkout JS** for client-side payment modals
+### Guest Experience
+- **Multi-Field Search:** Search stays by destination, check-in/check-out dates (excluding already-booked properties), and guest count.
+- **Category & Trending Filters:** Filter properties across **All Listings**, **Trending**, **Beaches**, **Mountains**, **Cities**, **Castles**, **Camping**, **Farms**, **Arctic**, and **Pools**.
+- **Wishlist:** Save and unsave favorite stays with a heart toggle, persisted per user at `/wishlist`.
+- **Listing Details & Maps:** View property photos, specs (type, max guests, bedrooms, beds, bathrooms), amenities, check-in/check-out times, cancellation policy, house rules, interactive Mapbox GL map, and nightly price breakdown.
+- **Booking with Razorpay (Test Mode):** Reserve available dates with server-side order creation and HMAC-SHA256 signature verification.
+- **My Trips:** Track **Upcoming Stays** and **Past & Cancelled Trips** with live status badges at `/trips`.
+- **Verified-Stay Reviews:** Guests can leave star ratings and reviews **only** for properties they have booked (and hosts cannot review their own listings).
+- **Role Switching:** Switch seamlessly between traveling and hosting from one account.
 
-### Backend
-- **Node.js & Express.js**
-- **MongoDB** (Database) & **Mongoose** (ODM)
-- **Passport.js** (Local Authentication)
-- **Multer & Cloudinary** (Image Upload Management)
-- **Mapbox SDK** (Server-side Geocoding)
-- **Razorpay Node SDK** (Payment processing and cryptographic signature verification)
+### Host Experience (`/host`)
+- **Dedicated Host Dashboard (`/host`):** Separate layout and navigation with summary cards (Active Listings, Upcoming Bookings, Total Bookings, Total Earnings from paid test payments) and a recent reservations feed.
+- **My Listings (`/host/listings`):** Manage owned properties with Edit, Delete, and an **Active / Inactive toggle** (inactive listings are hidden from guests).
+- **Reservations (`/host/reservations`):** View all guest bookings for owned properties with guest info, dates, guest count, amount, and status controls (mark Completed or Cancel).
+- **Earnings (`/host/earnings`):** Track total paid earnings, completed vs. upcoming payouts, and per-property revenue breakdown.
+- **Sectioned Listing Form (`/host/listings/new` & `/host/listings/:id/edit`):** Organised into Basic Info, Photos (Cloudinary), Location (Mapbox geocoding), Pricing, Category & Visibility, and Property Details.
+- **Property Details:** Optional property type, max guests, bedrooms, beds, bathrooms, multi-select amenities, house rules, check-in/check-out times, and cancellation policy.
+
+### Security & Reliability
+- **Double-Booking Prevention:** Rejects overlapping dates before creating a Razorpay order (so guests are not charged) and re-checks availability on payment verification with idempotency and test-mode refund handling.
+- **Server-Side Role-Based Access Control:** Enforced via Express middleware (`isLoggedIn`, `isHost`, `isGuest`, `isOwner`, `isNotListingOwner`, `hasBookedListing`), not just UI visibility.
+- **Persistent Sessions:** Express sessions stored in MongoDB via `connect-mongo`.
 
 ---
 
-## 🚀 Local Installation & Setup
+## Tech Stack
 
-Follow these steps to run Wanderlust locally on your machine.
+- **Backend:** Node.js, Express.js
+- **Database & Sessions:** MongoDB with Mongoose, `connect-mongo`
+- **Templating & Auth:** EJS (`ejs-mate`), Passport (`passport-local`, `passport-local-mongoose`)
+- **Media, Maps & Payments:** Cloudinary (`multer-storage-cloudinary`), Mapbox (`@mapbox/mapbox-sdk` & Mapbox GL JS), Razorpay Node SDK & Checkout
 
-### Prerequisites
-You will need Node.js and MongoDB installed on your system. You will also need API keys for Cloudinary, Mapbox, and Razorpay.
+---
 
-### 1. Clone the repository
+## Local Setup
+
+### 1. Clone and install dependencies
 ```bash
-git clone https://github.com/your-username/wanderlust.git
+git clone https://github.com/ankit-0823/wanderlust.git
 cd wanderlust
-```
-
-### 2. Install Dependencies
-```bash
 npm install
 ```
 
-### 3. Environment Variables
-Create a `.env` file in the root directory and add your API credentials:
+### 2. Configure environment variables
+Copy `.env.example` to `.env` and fill in your own credentials:
 
-```env
-# Cloudinary Credentials (for image uploads)
-CLOUD_NAME=your_cloud_name
-CLOUD_API_KEY=your_api_key
-CLOUD_API_SECRET=your_api_secret
-
-# Mapbox Token (for interactive maps and geocoding)
-MAP_TOKEN=your_mapbox_token
-
-# Razorpay Credentials (for payment gateway)
-RAZORPAY_KEY_ID=your_razorpay_key_id
-RAZORPAY_KEY_SECRET=your_razorpay_key_secret
-```
-
-### 4. Database Setup
-Ensure MongoDB is running locally on port `27017` (or update the `MONGO_URL` in `app.js`).
-Optionally, if there is an `init/` folder with seed data, you can initialize the database:
 ```bash
-node init/index.js
+cp .env.example .env
 ```
 
-### 5. Start the Server
+Variables read by the application (see `.env.example`):
+
+| Variable | Purpose |
+| :--- | :--- |
+| `NODE_ENV` | `development` locally, `production` when deployed |
+| `PORT` | Server port (defaults to `8080`; injected automatically on Render) |
+| `MONGO_URL` | MongoDB connection string (local or MongoDB Atlas) |
+| `SESSION_SECRET` | Long random string used to sign session cookies |
+| `CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUD_API_KEY` | Cloudinary API key |
+| `CLOUD_API_SECRET` | Cloudinary API secret |
+| `MAP_TOKEN` | Mapbox public access token (`pk.*`) |
+| `RAZORPAY_KEY_ID` | Razorpay **Test Mode** key ID (`rzp_test_*`) |
+| `RAZORPAY_KEY_SECRET` | Razorpay **Test Mode** key secret |
+| `SEED_OWNER_ID` | *(Optional)* Existing host user ObjectId used by `init/index.js` |
+
+### 3. Start the server
 ```bash
-node app.js
+npm start
 ```
-The application will start running on `http://localhost:8080`.
+The app runs at `http://localhost:8080`.
+
+*(Optional: run `node init/index.js` once to seed sample listings, or `node scripts/migrate-host-roles.js` to preview promoting existing listing owners to `host`.)*
 
 ---
 
-## 📂 Project Structure
+## Demo Accounts
 
-- `app.js` - Main application entry point and server configuration.
-- `models/` - Mongoose schemas (Listing, User, Review, Booking).
-- `controllers/` - Core business logic for handling requests.
-- `routes/` - Express routers for modularizing endpoints.
-- `views/` - EJS templates for the user interface.
-- `public/` - Static assets (CSS, client-side JavaScript, images).
-- `middleware.js` - Custom authentication and validation middleware.
+No shared credentials are stored in this repository—create a fresh account directly on the live site:
+
+- **Guest:** sign up with any email
+- **Host:** choose `'I want to host my property'` at signup
+
+You can also switch between Guest and Host mode at any time from the navigation bar or Profile page.
 
 ---
 
-## 🤝 Contributing
-Contributions, issues, and feature requests are welcome! Feel free to check the issues page if you want to contribute.
+## Test Payments (Razorpay Test Mode)
 
-## 📝 License
-This project is open-source and available under the MIT License.
+All payments on the live deployment run in **Razorpay TEST mode only**—no real money is charged.
+
+- To simulate a successful payment in the Razorpay Checkout modal, select **UPI** and enter the Razorpay test UPI ID: `success@razorpay` (or use Test Netbanking → **Success**).
+
+---
+
+## Screenshots (To Be Added)
+
+Planned screenshots for the `docs/screenshots/` folder:
+- Home page with multi-field search and category filters
+- Guest listing detail page with amenities, Mapbox map, and booking price breakdown
+- My Trips and Wishlist pages
+- Host Dashboard (`/host`) with KPI cards and recent reservations
+- Host My Listings (`/host/listings`) with Active/Inactive toggle and sectioned Add/Edit form
