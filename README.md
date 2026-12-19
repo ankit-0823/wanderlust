@@ -2,6 +2,12 @@
 
 Wanderlust is a fully-featured, full-stack web application inspired by Airbnb. It allows users to explore, host, and book stunning accommodations around the world. Built with a modern Node.js stack, it features a premium user interface, secure payment processing, and interactive maps.
 
+## 🌐 Live Demo
+
+**Live URL:** [https://wanderlust-vks4.onrender.com](https://wanderlust-vks4.onrender.com)
+
+> *Note: Hosted on Render's free tier — if the server has been idle for 15 minutes, the first load may take ~50 seconds to wake up.*
+
 ---
 
 ## ✨ Features
